@@ -1,0 +1,383 @@
+.cif-app.deposit-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.deposit-submodule-link {
+  min-height: 25px;
+  padding: 3px 7px;
+  border: 1px solid #aebfc8;
+  border-radius: 2px;
+  background: #fff;
+  color: #29485f;
+  font-size: 11px;
+  text-align: left;
+}
+
+.deposit-submodule-link:hover,
+.deposit-submodule-link:focus-visible {
+  background: #e2eff7;
+}
+
+.deposit-page .deposit-navigation-tabs {
+  margin-top: 7px;
+}
+
+.deposit-page .deposit-navigation-tabs .tab-button {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+}
+
+.deposit-page .deposit-screen-nav {
+  width: 100%;
+  max-width: 100%;
+  gap: 0;
+  border: 1px solid #222;
+  border-radius: 0;
+  background: #dce8f2;
+}
+
+.deposit-page .deposit-screen-nav .tab-button {
+  min-height: 31px;
+  padding: 5px 12px;
+  border-right: 1px solid #555;
+  background: #e7eef5;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-weight: 400;
+}
+
+.deposit-page .deposit-screen-nav .tab-button.active {
+  background: #cbdceb;
+  color: #111;
+  box-shadow: inset 0 -2px #222;
+  font-weight: 700;
+}
+
+.deposit-page .deposit-screen-work-area {
+  min-width: 0;
+  margin-top: 3px;
+  border: 1px solid #222;
+  border-radius: 0;
+  background: #e2edf6;
+  box-shadow: none;
+}
+
+.deposit-page .deposit-screen-work-area .page-caption {
+  justify-content: center;
+  min-height: 29px;
+  padding: 0 8px;
+  border-bottom: 1px solid #222;
+  background: #d7e5f1;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.deposit-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #e2edf6;
+}
+
+.deposit-form-columns {
+  display: grid;
+  grid-template-columns: repeat(var(--deposit-column-count, 3), minmax(0, 1fr));
+  align-content: start;
+  gap: 12px 20px;
+}
+
+.deposit-form-column {
+  display: grid;
+  align-content: start;
+  grid-auto-rows: minmax(28px, auto);
+  gap: 12px;
+}
+
+.deposit-field {
+  min-width: 0;
+  grid-template-rows: minmax(25px, auto) auto;
+  min-height: 28px;
+  row-gap: 2px;
+  font-family: Arial, sans-serif;
+}
+
+.deposit-field label {
+  overflow-wrap: anywhere;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.deposit-field .required-mark {
+  display: none;
+}
+
+.deposit-field-control {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+}
+
+.deposit-field input,
+.deposit-field select {
+  height: 24px;
+  border: 1px solid #222;
+  border-radius: 0;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.deposit-field-control > input,
+.deposit-field-control > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.deposit-field-control .deposit-segmented-inputs {
+  flex: 1 1 auto;
+}
+
+.deposit-field-suffix {
+  flex: 0 0 auto;
+  color: #111;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.deposit-segmented-inputs {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 3px;
+}
+
+.deposit-segmented-inputs input {
+  flex: var(--segment-weight, 1) 1 0;
+  min-width: 0;
+}
+
+.deposit-records {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.deposit-records-heading {
+  margin: 0 0 6px;
+  color: #111;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.deposit-table-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.deposit-table-actions.right {
+  justify-content: flex-end;
+}
+
+.deposit-table-actions.center {
+  justify-content: center;
+  min-height: 38px;
+  margin-bottom: 0;
+  border: 1px solid #222;
+  border-bottom: 0;
+}
+
+.deposit-screen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 0 0;
+}
+
+.deposit-screen-actions .action-button:last-child:not(:only-child) {
+  margin-left: auto;
+}
+
+.deposit-page .deposit-screen-actions .action-button {
+  min-width: 62px;
+  border: 1px solid #222;
+  border-radius: 0;
+  background: #f5f5f5;
+  color: #111;
+  font-family: Arial, sans-serif;
+}
+
+.deposit-page .deposit-record-table {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 0;
+  table-layout: fixed;
+}
+
+.deposit-page .deposit-record-table th,
+.deposit-page .deposit-record-table td {
+  min-width: 0;
+  padding: 5px 6px;
+  border-color: #222;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.deposit-page .deposit-record-table th {
+  line-height: 1.25;
+}
+
+.deposit-page .deposit-record-table .table-input {
+  width: 100%;
+  max-width: 100%;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+}
+
+.deposit-record-table tr.selected-record td {
+  background: #d7e5f1;
+}
+
+.deposit-record-table tbody tr[aria-hidden='true'] td {
+  height: 27px;
+  background: #fff;
+}
+
+.deposit-row-actions {
+  min-width: 112px;
+  white-space: nowrap;
+}
+
+.deposit-row-actions .row-action + .row-action {
+  margin-left: 5px;
+}
+
+.deposit-empty-slot {
+  min-width: 0;
+  min-height: 28px;
+}
+
+.deposit-lower-layout {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 140px);
+  align-items: end;
+  gap: 12px;
+}
+
+.deposit-entry-panel {
+  width: min(460px, 100%);
+  justify-self: center;
+  padding: 12px 14px;
+  border: 1px solid #315f85;
+  background: #dce8f2;
+}
+
+.deposit-dialog-fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+}
+
+.deposit-dialog-fields .deposit-form-column {
+  gap: 5px;
+}
+
+.deposit-dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.deposit-quick-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.deposit-quick-actions .action-button {
+  min-width: 0;
+  padding-inline: 5px;
+  white-space: nowrap;
+}
+
+.deposit-image-panel {
+  position: relative;
+  min-height: 220px;
+  flex: 1 1 auto;
+  margin-top: 5px;
+  border-top: 1px solid #222;
+}
+
+.deposit-image-panel h2 {
+  width: fit-content;
+  margin: -13px auto 0;
+  padding: 3px 10px;
+  background: #f5f5f5;
+  color: #111;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.deposit-page .form-footer {
+  min-height: 48px;
+}
+
+@media (max-width: 900px) {
+  .deposit-form-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+  }
+}
+
+@media (max-width: 580px) {
+  .deposit-form-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deposit-form-column {
+    gap: 8px;
+  }
+
+  .deposit-field input,
+  .deposit-field select {
+    max-width: none;
+  }
+
+  .deposit-records {
+    padding: 0;
+  }
+
+  .deposit-lower-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deposit-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .deposit-entry-panel {
+    justify-self: stretch;
+  }
+}

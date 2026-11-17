@@ -1,5 +1,6 @@
 .cif-app {
-  width: min(1280px, 100%);
+  width: 100%;
+  max-width: none;
   min-height: 100vh;
   margin: 0 auto;
   padding: 14px 20px 24px;
@@ -124,6 +125,8 @@
 }
 
 .header-search {
+  position: relative;
+  z-index: 5;
   min-width: 0;
   margin: 0;
 }
@@ -169,13 +172,54 @@
   font-size: 11px;
 }
 
+.header-search-results {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 3px);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(37, 68, 91, 0.16);
+}
+
+.header-search .header-search-result {
+  display: flex;
+  width: 100%;
+  height: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  color: #173d66;
+  text-align: left;
+}
+
+.header-search .header-search-result:hover,
+.header-search .header-search-result:focus-visible {
+  background: #e6f0f5;
+}
+
+.header-search-result span {
+  color: #586b71;
+  font-size: 11px;
+  font-weight: 400;
+}
+
 .product-name {
   color: #b3262e;
   font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 32px;
+  font-size: 34px;
   font-weight: 800;
-  letter-spacing: 0.15px;
+  letter-spacing: 0.3px;
   line-height: 1.1;
+  display: flex;
+  align-items: center;
 }
 
 .screen-title {
@@ -547,6 +591,12 @@
   background: #f4f4f4;
 }
 
+.navigation-back {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+
 .action-button:focus-visible,
 .tab-button:focus-visible,
 .small-action-button:focus-visible {
@@ -562,6 +612,7 @@
 .section-actions-row {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
   gap: 7px;
   margin-top: 15px;
   padding-top: 9px;
@@ -1097,11 +1148,7 @@
 }
 
 .bank-titleline {
-  min-height: 40px;
-}
-
-.product-name {
-  font-size: 22px;
+  min-height: 48px;
 }
 
 .screen-title {
@@ -1312,7 +1359,7 @@
 .networth-table,
 .document-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 0;
   margin-bottom: 10px;
   border-collapse: collapse;
   background: #fff;
@@ -1331,7 +1378,7 @@
 
 .asset-table {
   width: 64%;
-  min-width: 520px;
+  min-width: 0;
   margin-left: auto;
   margin-right: auto;
 }
@@ -1371,7 +1418,7 @@
 }
 
 .document-table {
-  min-width: 820px;
+  min-width: 0;
   font-size: 10px;
 }
 
@@ -1560,5 +1607,65 @@
   .networth-entry-grid .field:nth-child(n) {
     grid-column: auto;
     grid-row: auto;
+  }
+}
+
+.table-scroll {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll > .networth-table,
+.table-scroll > .document-table,
+.table-scroll > .facility-table {
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
+}
+
+.table-scroll th,
+.table-scroll td {
+  min-width: 0;
+  padding: 5px 6px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  white-space: normal;
+}
+
+.table-scroll th {
+  line-height: 1.25;
+}
+
+.table-scroll .facility-table .table-input,
+.table-scroll .networth-table .table-input,
+.table-scroll .document-table .table-input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-scroll .document-table .upload-button,
+.table-scroll .document-table .row-action {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 580px) {
+  .table-scroll .document-table th:first-child,
+  .table-scroll .document-table td:first-child {
+    width: 7%;
+  }
+
+  .table-scroll .document-table th:nth-child(8),
+  .table-scroll .document-table td:nth-child(8),
+  .table-scroll .document-table th:nth-child(9),
+  .table-scroll .document-table td:nth-child(9) {
+    width: 11%;
+  }
+
+  .table-scroll .document-table th:nth-child(10),
+  .table-scroll .document-table td:nth-child(10) {
+    width: 12%;
   }
 }

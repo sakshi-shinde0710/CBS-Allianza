@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { calculateAge, validatePage } from './validation.js'
+import { allSubmodules, customerNavigationGroups } from './customerNavigation.js'
 import './IndividualCustomerMaster.css'
 
 const tabs = [
@@ -12,6 +13,7 @@ const tabs = [
   'Fatca Details',
   'Documents Upload',
 ]
+const individualPageRoutes = customerNavigationGroups[0].items.map(({ id }) => id)
 
 const kycNameField = {
   name: 'kycName',
@@ -171,6 +173,41 @@ export function BankingHeader({
   onSearchChange,
   onSearch,
 }) {
+  const searchTerm = searchValue.trim().toLowerCase()
+  const matchingModuleOptions = useMemo(() => {
+    if (!searchTerm) return []
+
+    const moduleSearchOptions = [
+      { label: 'Customer Details', searchText: 'customer details' },
+      { label: 'Deposit Module', searchText: 'deposit module' },
+    ]
+
+    const matchingModules = moduleSearchOptions.filter(
+      ({ label, searchText: optionText }) =>
+        label.toLowerCase().includes(searchTerm) || optionText.includes(searchTerm)
+    )
+
+    const matchingSubmodules = allSubmodules
+      .filter((sub) => {
+        const name = sub.name.toLowerCase()
+        const prog = (sub.programName || '').toLowerCase()
+        const table = (sub.tableName || '').toLowerCase()
+        return name.includes(searchTerm) || prog.includes(searchTerm) || table.includes(searchTerm)
+      })
+      .map((sub) => ({
+        label: sub.name,
+      }))
+
+    const seen = new Set()
+    const results = []
+    for (const item of [...matchingModules, ...matchingSubmodules]) {
+      if (!seen.has(item.label)) {
+        seen.add(item.label)
+        results.push(item)
+      }
+    }
+    return results
+  }, [searchTerm])
   const date = new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',
     month: 'short',
@@ -206,17 +243,53 @@ export function BankingHeader({
           <div className="header-search-controls">
             <input
               type="search"
-              aria-label="Search pages"
-              placeholder="Search pages"
+              aria-label="Search modules"
+              aria-autocomplete="list"
+              aria-controls="header-search-results"
+              aria-expanded={matchingModuleOptions.length > 0}
+              placeholder="Search modules"
               value={searchValue}
               onChange={(event) => onSearchChange(event.target.value)}
             />
             <button type="submit">Go</button>
           </div>
+          {matchingModuleOptions.length > 0 && (
+            <div
+              className="header-search-results"
+              id="header-search-results"
+              role="listbox"
+              aria-label="Search results"
+              style={{ maxHeight: '320px', overflowY: 'auto' }}
+            >
+              {matchingModuleOptions.map(({ label }) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="false"
+                  className="header-search-result"
+                  key={label}
+                  onClick={() => {
+                    onSearchChange(label)
+                    onSearch(label)
+                  }}
+                >
+                  <strong>{label}</strong>
+                </button>
+              ))}
+            </div>
+          )}
           {searchMessage && <span className="header-search-message" role="status">{searchMessage}</span>}
         </form>
       </div>
     </header>
+  )
+}
+
+export function BackButton({ onBack }) {
+  return (
+    <button className="action-button secondary navigation-back" type="button" onClick={onBack}>
+      Back
+    </button>
   )
 }
 
@@ -416,12 +489,17 @@ function DocumentUpload({ rows, files, errors, onFieldChange, onChoose, onRemove
 }
 
 export default function IndividualCustomerMaster({
+  page = individualPageRoutes[0],
+  pageTitle = 'Individual Customer Master',
+  onPageChange,
+  onBack,
   searchValue,
   searchMessage,
   onSearchChange,
   onSearch,
 }) {
-  const [activeTab, setActiveTab] = useState(0)
+  const routeTab = Math.max(0, individualPageRoutes.indexOf(page))
+  const activeTab = routeTab
   const [addressSubtab, setAddressSubtab] = useState('address')
   const [values, setValues] = useState({})
   const [errors, setErrors] = useState({})
@@ -440,6 +518,11 @@ export default function IndividualCustomerMaster({
   const [files, setFiles] = useState({})
   const [documentErrors, setDocumentErrors] = useState({})
   const [notice, setNotice] = useState('')
+
+  const selectTab = (index) => {
+    setNotice('')
+    onPageChange(individualPageRoutes[index])
+  }
 
   const setField = (name, value) => {
     const formattedValue = name === 'pan' ? value.toUpperCase() : value
@@ -545,7 +628,7 @@ export default function IndividualCustomerMaster({
         const hasAddressEntryError = Object.keys(combinedErrors).some((key) => key.startsWith('address-'))
         setAddressSubtab(hasAddressEntryError ? 'address' : 'phone')
       }
-      setActiveTab(firstInvalidTab)
+      selectTab(firstInvalidTab)
       setNotice('Please correct the highlighted fields before submitting.')
       return
     }
@@ -567,7 +650,7 @@ export default function IndividualCustomerMaster({
         rows.some((row) => Object.entries(row).some(([key, value]) => key !== 'id' && Boolean(value))),
       )
     if (hasEnteredData && !window.confirm('Cancel this form and clear all entered information? This cannot be undone.')) return
-    setActiveTab(0)
+    selectTab(0)
     setValues({})
     setErrors({})
     setFacilities(createFacilityRows())
@@ -921,32 +1004,31 @@ export default function IndividualCustomerMaster({
   }
 
   return (
-    <main className={`cif-app ${activeTab === 7 ? 'document-upload-page' : ''}`}>
+    <main className={`cif-app remaining-page customer-details-page ${activeTab === 7 ? 'document-upload-page' : ''}`}>
       <BankingHeader
-        pageTitle="Individual Customer Master"
+        pageTitle={pageTitle || 'Individual Customer Master'}
         searchValue={searchValue}
         searchMessage={searchMessage}
         onSearchChange={onSearchChange}
         onSearch={onSearch}
       />
-      <nav className="tab-bar" aria-label="Individual customer sections">
+      <BackButton onBack={onBack} />
+      <nav className="tab-bar customer-page-tabs" aria-label="Individual Customer Master pages">
         {tabs.map((tab, index) => (
           <button
-            type="button"
             className={`tab-button ${activeTab === index ? 'active' : ''}`}
-            aria-current={activeTab === index ? 'step' : undefined}
             key={tab}
-            onClick={() => { setActiveTab(index); setNotice('') }}
+            type="button"
+            aria-current={activeTab === index ? 'page' : undefined}
+            onClick={() => onPageChange(individualPageRoutes[index])}
           >
             {tab}
           </button>
         ))}
       </nav>
-
-      <section className="work-area">
-        {notice && <div className="form-notice" role="status">{notice}</div>}
-
-        <div className={`form-content form-content-page-${activeTab}`}>
+      <section className="work-area remaining-work-area">
+          {notice && <div className="form-notice" role="status">{notice}</div>}
+          <div className={`form-content form-content-page-${activeTab}`}>
           {activeTab === 2 ? (
             <>
               {renderCustomerContext()}
@@ -1082,14 +1164,14 @@ export default function IndividualCustomerMaster({
           <div className="section-actions-row">
             <button className="action-button" type="button" onClick={validateCurrentSection}>OK</button>
           </div>
-        </div>
-
-        <div className="form-footer">
-          <div className="footer-left">
-            <button className="action-button primary" type="button" onClick={validateAll}>Submit</button>
-            <button className="action-button secondary" type="button" onClick={clearForm}>Cancel</button>
           </div>
-        </div>
+
+          <div className="form-footer">
+            <div className="footer-left">
+              <button className="action-button primary" type="button" onClick={validateAll}>Submit</button>
+              <button className="action-button secondary" type="button" onClick={clearForm}>Cancel</button>
+            </div>
+          </div>
       </section>
 
       {viewFacility && (
