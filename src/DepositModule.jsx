@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { BackButton, BankingHeader } from './IndividualCustomerMaster.jsx'
-import { depositSubmodules } from './customerNavigation.js'
+import { BankingHeader } from './IndividualCustomerMaster.jsx'
+import { depositSubmodules, standingInstructionSubmodules, chequeBookSubmodules } from './customerNavigation.js'
 import './DepositModule.css'
 
 const field = (name, label, type = 'text', options, required = false, segments, suffix) => ({
@@ -1402,7 +1402,7 @@ const referenceScreenDefinitions = {
 const screenOrder = {
   casa: ['deposit-casa-create', 'deposit-casa-related', 'deposit-casa-nomination'],
   td: ['deposit-td-create', 'deposit-td-related', 'deposit-td-details', 'deposit-td-renew', 'deposit-td-nomination'],
-  dds: ['deposit-dds-create', 'deposit-dds-related', 'deposit-dds-details', 'deposit-dds-renew', 'deposit-dds-nomination'],
+  dds: ['deposit-dds-create', 'deposit-dds-related', 'deposit-dds-details', 'deposit-dds-renew', 'deposit-dds-nomination', 'deposit-dds-agent'],
   lien: ['deposit-lien-master'],
   standing: ['deposit-si-master', 'deposit-si-next-date', 'deposit-si-status'],
   cheque: ['deposit-cheque-stock', 'deposit-cheque-issue', 'deposit-cheque-stop', 'deposit-cheque-enquiry'],
@@ -1421,18 +1421,29 @@ const modules = baseModules.map((module) => {
     ...module,
     hasTabs: ['casa', 'td', 'dds'].includes(module.id),
     pageTitle: {
-      casa: 'CASA Account Creation',
-      td: 'Deposit Account Creation',
-      dds: 'Daily Deposit Account Creation',
+      casa: 'CASA Account Master',
+      td: 'TD Account Master',
+      dds: 'DDS Account Module',
+      lien: 'Lien Module',
+      standing: 'Standing Instructions Module',
+      cheque: 'Cheque Book Module',
     }[module.id],
     screens: screenOrder[module.id].map(resolveScreen),
-    standaloneScreens: module.id === 'dds' ? [resolveScreen('deposit-dds-agent')] : [],
+    standaloneScreens: [],
   }
 })
 
 const allScreens = modules.flatMap((item) => [...item.screens, ...(item.standaloneScreens ?? [])])
 const screensForModule = (module) => [...module.screens, ...(module.standaloneScreens ?? [])]
-const getModuleForScreen = (screenId) => modules.find((item) => screensForModule(item).some(({ id }) => id === screenId)) ?? modules[0]
+const getModuleForScreen = (screenId) => {
+  if (screenId.startsWith('deposit-si-')) {
+    return modules.find((item) => item.id === 'standing') ?? modules[0]
+  }
+  if (screenId.startsWith('deposit-cheque-')) {
+    return modules.find((item) => item.id === 'cheque') ?? modules[0]
+  }
+  return modules.find((item) => screensForModule(item).some(({ id }) => id === screenId)) ?? modules[0]
+}
 const formatColumnLabel = (name) => name
   .replace(/([a-z])([A-Z])/g, '$1 $2')
   .replace(/^./, (character) => character.toUpperCase())
@@ -1526,7 +1537,7 @@ function DepositTableInput({ item, value, error, onChange, rowId }) {
   )
 }
 
-function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, searchMessage, onSearchChange, onSearch }) {
+function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, searchMessage, onSearchChange, onSearch, onNavigateHome }) {
   const activeModule = getModuleForScreen(page)
   const screen = screensForModule(activeModule).find(({ id }) => id === page) ?? activeModule.screens[0]
   const [valuesByPage, setValuesByPage] = useState({})
@@ -1842,21 +1853,63 @@ function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, sea
   }
 
   return (
-    <main className={`cif-app remaining-page ${page === 'deposit-landing' ? 'customer-landing-page' : 'deposit-page compact-tabs'}`}>
+    <main className={`cif-app remaining-page ${page === 'deposit-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' ? 'customer-landing-page' : 'deposit-page compact-tabs'}`}>
       <BankingHeader
-        pageTitle={page === 'deposit-landing' ? 'Deposit Module' : (pageTitle || activeModule.label)}
+        pageTitle={
+          page === 'deposit-landing'
+            ? 'Deposit Module'
+            : page === 'deposit-si-landing'
+            ? 'Standing Instructions Module'
+            : page === 'deposit-cheque-landing'
+            ? 'Cheque Book Module'
+            : (pageTitle || activeModule.label)
+        }
         searchValue={searchValue}
         searchMessage={searchMessage}
         onSearchChange={onSearchChange}
         onSearch={onSearch}
+        onNavigateHome={onBack || onNavigateHome}
       />
-      <BackButton onBack={onBack} />
       {page === 'deposit-landing' ? (
         <section className="work-area module-landing">
           <h1>Deposit Module</h1>
           <p>Select a submodule to open its page.</p>
           <div className="module-box-grid">
             {depositSubmodules.map((item) => (
+              <button
+                className="module-box"
+                key={item.name}
+                type="button"
+                onClick={() => navigateTo(item.page, item.name)}
+              >
+                <strong>{item.name}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : page === 'deposit-si-landing' ? (
+        <section className="work-area module-landing">
+          <h1>Standing Instructions Module</h1>
+          <p>Select a submodule to open its page.</p>
+          <div className="module-box-grid">
+            {standingInstructionSubmodules.map((item) => (
+              <button
+                className="module-box"
+                key={item.name}
+                type="button"
+                onClick={() => navigateTo(item.page, item.name)}
+              >
+                <strong>{item.name}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+      ) : page === 'deposit-cheque-landing' ? (
+        <section className="work-area module-landing">
+          <h1>Cheque Book Module</h1>
+          <p>Select a submodule to open its page.</p>
+          <div className="module-box-grid">
+            {chequeBookSubmodules.map((item) => (
               <button
                 className="module-box"
                 key={item.name}

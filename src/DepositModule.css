@@ -2,6 +2,15 @@
   width: 100%;
   max-width: none;
   margin: 0;
+  padding: 0 16px 14px;
+  box-sizing: border-box;
+}
+
+.deposit-page .bank-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
 }
 
 .deposit-submodule-link {

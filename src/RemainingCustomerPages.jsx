@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BackButton, BankingHeader } from './IndividualCustomerMaster.jsx'
+import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import './RemainingCustomerPages.css'
 
 const corporateFields = [
@@ -576,7 +576,6 @@ function RemainingCustomerPages({
         onSearchChange={onSearchChange}
         onSearch={onSearch}
       />
-      <BackButton onBack={onBack} />
       <nav className="tab-bar customer-page-tabs" aria-label={`${title} pages`}>
         {tabs.map((tab, index) => (
           <button

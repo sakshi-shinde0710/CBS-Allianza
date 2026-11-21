@@ -3,6 +3,7 @@ import IndividualCustomerMaster, { BankingHeader } from './IndividualCustomerMas
 import CustomerLanding from './CustomerLanding.jsx'
 import RemainingCustomerPages from './RemainingCustomerPages.jsx'
 import DepositModule from './DepositModule.jsx'
+import ProductModule from './ProductModule.jsx'
 import { allSubmodules } from './customerNavigation.js'
 import './App.css'
 
@@ -26,8 +27,22 @@ export default function App() {
     if (page.startsWith('customer-individual-')) return 'Individual Customer Master'
     if (page.startsWith('deposit-casa-')) return 'CASA Account Master'
     if (page.startsWith('deposit-td-nomination')) return 'Nomination Updation'
-    if (page.startsWith('deposit-td-')) return 'Deposit Account Master'
-    if (page.startsWith('deposit-lien-')) return 'Lien Master'
+    if (page.startsWith('deposit-td-')) return 'TD Account Master'
+    if (page.startsWith('deposit-dds-agent')) return 'Daily Deposit Agent Master'
+    if (page.startsWith('deposit-dds-')) return 'DDS Account Module'
+    if (page.startsWith('deposit-lien-')) return 'Lien Module'
+    if (page === 'deposit-si-landing') return 'Standing Instructions Module'
+    if (page.startsWith('deposit-si-next-date')) return 'Standing Instruction Next Execution Date Maintenance'
+    if (page.startsWith('deposit-si-status')) return 'Change Standing Instruction Status'
+    if (page.startsWith('deposit-si-master')) return 'Standing Instruction Master'
+    if (page.startsWith('deposit-si-')) return 'Standing Instructions Module'
+    if (page === 'deposit-cheque-landing') return 'Cheque Book Module'
+    if (page.startsWith('deposit-cheque-stock')) return 'Cheque Book Stock Maintenance'
+    if (page.startsWith('deposit-cheque-issue')) return 'Cheque Book Issuance'
+    if (page.startsWith('deposit-cheque-stop')) return 'Stop Payment Maintenance'
+    if (page.startsWith('deposit-cheque-enquiry')) return 'Fate of Cheque'
+    if (page.startsWith('deposit-cheque-')) return 'Cheque Book Module'
+    if (page.startsWith('product-')) return 'Product & Parameters'
 
     return ''
   }
@@ -41,7 +56,7 @@ export default function App() {
       setActivePage(page)
       if (title) {
         setSubmoduleTitle(title)
-      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'dashboard') {
+      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'product-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' || page === 'dashboard') {
         setSubmoduleTitle('')
       }
     } else if (title && title !== submoduleTitle) {
@@ -50,42 +65,88 @@ export default function App() {
   }
 
   const goBack = () => {
-    const isDepositPage = activePage.startsWith('deposit-') && activePage !== 'deposit-landing'
-    const isCustomerPage = activePage !== 'dashboard' &&
-      activePage !== 'customer-landing' &&
-      !activePage.startsWith('deposit-')
-
-    if (isDepositPage || isCustomerPage) {
-      const landingPage = isDepositPage ? 'deposit-landing' : 'customer-landing'
-      let landingIndex = -1
-      for (let i = navigationHistory.current.length - 1; i >= 0; i--) {
-        const item = navigationHistory.current[i]
-        const itemPage = typeof item === 'string' ? item : item.page
-        if (itemPage === landingPage) {
-          landingIndex = i
-          break
-        }
-      }
-      navigationHistory.current = landingIndex >= 0
-        ? navigationHistory.current.slice(0, landingIndex)
-        : []
-      setActivePage(landingPage)
+    // If currently on any module landing page, navigate directly to dashboard
+    if (activePage === 'customer-landing' || activePage === 'deposit-landing' || activePage === 'product-landing') {
+      navigationHistory.current = []
+      setActivePage('dashboard')
       setSubmoduleTitle('')
       setSearchValue('')
       setSearchMessage('')
       return
     }
 
-    const previous = navigationHistory.current.pop()
-    if (previous) {
-      const prevPage = typeof previous === 'string' ? previous : previous.page
-      const prevTitle = typeof previous === 'object' ? previous.submoduleTitle : ''
-      setActivePage(prevPage ?? 'dashboard')
-      setSubmoduleTitle(prevTitle ?? '')
-    } else {
-      setActivePage('dashboard')
+    // If currently on any Product & Parameters page, return directly to product-landing
+    if (activePage.startsWith('product-')) {
+      navigationHistory.current = []
+      setActivePage('product-landing')
       setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
     }
+
+    // If on Standing Instruction landing, go back to deposit-landing
+    if (activePage === 'deposit-si-landing') {
+      navigationHistory.current = []
+      setActivePage('deposit-landing')
+      setSubmoduleTitle('Deposit Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Standing Instruction screen, go back to deposit-si-landing
+    if (activePage.startsWith('deposit-si-')) {
+      navigationHistory.current = []
+      setActivePage('deposit-si-landing')
+      setSubmoduleTitle('Standing Instructions Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Cheque Book landing, go back to deposit-landing
+    if (activePage === 'deposit-cheque-landing') {
+      navigationHistory.current = []
+      setActivePage('deposit-landing')
+      setSubmoduleTitle('Deposit Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Cheque Book screen, go back to deposit-cheque-landing
+    if (activePage.startsWith('deposit-cheque-')) {
+      navigationHistory.current = []
+      setActivePage('deposit-cheque-landing')
+      setSubmoduleTitle('Cheque Book Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If currently on any other Deposit Module page, return directly to deposit-landing
+    if (activePage.startsWith('deposit-')) {
+      navigationHistory.current = []
+      setActivePage('deposit-landing')
+      setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If currently on any Customer page, return directly to customer-landing
+    if (activePage !== 'dashboard') {
+      navigationHistory.current = []
+      setActivePage('customer-landing')
+      setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    setActivePage('dashboard')
+    setSubmoduleTitle('')
     setSearchValue('')
     setSearchMessage('')
   }
@@ -106,6 +167,51 @@ export default function App() {
 
     if ('deposit module'.startsWith(query) || 'deposit'.startsWith(query)) {
       navigateTo('deposit-landing', 'Deposit Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'product & parameters' ||
+      query === 'product and parameters' ||
+      query === 'product parameters' ||
+      query === 'product module' ||
+      'product & parameters'.startsWith(query) ||
+      'product and parameters'.startsWith(query) ||
+      'product parameters'.startsWith(query) ||
+      'product module'.startsWith(query) ||
+      'product'.startsWith(query) ||
+      'parameters'.startsWith(query)
+    ) {
+      navigateTo('product-landing', 'Product & Parameters')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'standing instruction' ||
+      query === 'standing instructions' ||
+      query === 'standing instruction module' ||
+      query === 'standing instructions module' ||
+      query === 'standing' ||
+      query === 'si' ||
+      query === 'si module'
+    ) {
+      navigateTo('deposit-si-landing', 'Standing Instructions Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'cheque book' ||
+      query === 'cheque book module' ||
+      query === 'cheque module' ||
+      query === 'cheque'
+    ) {
+      navigateTo('deposit-cheque-landing', 'Cheque Book Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -158,6 +264,7 @@ export default function App() {
     searchMessage,
     onSearchChange: setSearchValue,
     onSearch: searchPages,
+    onNavigateHome: goBack,
   }
 
   const currentHeading = getSubmoduleTitle(activePage, submoduleTitle)
@@ -190,6 +297,18 @@ export default function App() {
     )
   }
 
+  if (activePage.startsWith('product-')) {
+    return (
+      <ProductModule
+        page={activePage}
+        pageTitle={activePage === 'product-landing' ? 'Product & Parameters' : currentHeading}
+        onPageChange={navigateTo}
+        onBack={goBack}
+        {...headerProps}
+      />
+    )
+  }
+
   if (activePage !== 'dashboard') {
     const module = activePage.startsWith('corporate') ? 'corporate'
       : activePage.startsWith('kyc') ? 'kyc' : 'tds'
@@ -209,7 +328,36 @@ export default function App() {
     <main className="cif-app welcome-page">
       <BankingHeader {...headerProps} pageTitle="" />
       <section className="dashboard-content" aria-labelledby="dashboard-welcome">
-        <h1 id="dashboard-welcome">Welcome</h1>
+        <div className="module-landing" style={{ width: '100%', maxWidth: '980px', margin: '0 auto', textAlign: 'left' }}>
+          <h1 id="dashboard-welcome" style={{ fontSize: '24px', color: '#173d66', marginBottom: '6px' }}>Welcome to NexCore Banking</h1>
+          <p style={{ margin: '0 0 20px', color: '#555', fontSize: '13px' }}>Select a module to open its submodules, or use the search bar above.</p>
+          <div className="module-box-grid">
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('customer-landing', 'Customer Details')}
+            >
+              <strong>Customer Details</strong>
+              <span>Individual, Corporate, CKYC, TDS & Signature Master</span>
+            </button>
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('deposit-landing', 'Deposit Module')}
+            >
+              <strong>Deposit Module</strong>
+              <span>CASA, TD, DDS, Lien, Standing Instructions & Cheque Book</span>
+            </button>
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('product-landing', 'Product & Parameters')}
+            >
+              <strong>Product & Parameters</strong>
+              <span>User Creation & Maintenance, Share, Scheme, Bank & Exception Masters</span>
+            </button>
+          </div>
+        </div>
       </section>
     </main>
   )
