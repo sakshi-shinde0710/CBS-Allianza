@@ -3,7 +3,7 @@
   max-width: none;
   min-height: 100vh;
   margin: 0 auto;
-  padding: 0 16px 16px;
+  padding: 104px 16px 16px;
   background: #fff;
   color: #202020;
   font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
@@ -12,14 +12,16 @@
 }
 
 .bank-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 16px;
+  right: 16px;
   z-index: 1000;
   border: 1px solid #8da7b7;
   border-bottom: 1px solid #8da7b7;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  width: 100%;
+  width: auto;
   box-sizing: border-box;
 }
 
@@ -240,30 +242,33 @@
 
 .tab-bar {
   display: flex;
-  width: 100%;
-  margin-top: 9px;
-  border: 1px solid #9aafbd;
-  border-radius: 4px;
-  background: #f3f7fa;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  margin-top: 7px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #eef5fa;
   overflow-x: auto;
   scrollbar-width: thin;
 }
 
 .tab-button {
   position: relative;
-  flex: 1 0 auto;
-  min-height: 39px;
+  flex: 0 0 auto;
+  min-height: 27px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 4px 12px;
   border: 0;
-  border-right: 1px solid #c5d2db;
-  background: #f3f7fa;
-  color: #242424;
-  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 12px;
+  border-right: 1px solid #bdcdd6;
+  background: #f4f9fd;
+  color: #173d66;
+  font-family: Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
   white-space: nowrap;
 }
 
@@ -272,22 +277,22 @@
 }
 
 .tab-button:hover {
-  background: #e1eaf0;
+  background: #dfecf7;
 }
 
 .tab-button.active {
-  background: #e2eff7;
+  background: #cfe2f2;
   color: #173d66;
   font-weight: 700;
-  box-shadow: inset 0 -3px #315f85;
+  box-shadow: inset 0 -2px #315f85;
 }
 
 .work-area {
-  margin-top: 8px;
-  border: 1px solid #a6bbc9;
-  border-radius: 4px;
+  margin-top: 4px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
   background: #edf4f8;
-  box-shadow: 0 2px 6px rgba(37, 68, 91, 0.08);
+  box-shadow: none;
 }
 
 .page-caption {
@@ -421,7 +426,10 @@
 
 .field label {
   align-self: center;
-  color: #282828;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
   line-height: 1.25;
   text-align: right;
 }
@@ -435,27 +443,30 @@
 .table-input {
   width: 100%;
   min-width: 0;
-  height: 25px;
-  border: 1px solid #98aab6;
+  height: 24px;
+  border: 1px solid #8da7b7;
   border-radius: 3px;
-  padding: 3px 6px;
-  background: #fff;
-  color: #202020;
-  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 12px;
+  padding: 2px 6px;
+  background: #f4f9fd;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .field input:focus,
 .field select:focus,
 .table-input:focus {
-  outline: 1px solid #3972a0;
-  border-color: #3972a0;
-  box-shadow: 0 0 0 2px rgba(57, 114, 160, 0.12);
+  outline: 1px solid #1f4e78;
+  border-color: #1f4e78;
+  background: #dcebfa;
+  box-shadow: 0 0 0 2px rgba(49, 95, 133, 0.25);
 }
 
 .field input[readonly] {
-  background: #f2f5f5;
-  color: #58666a;
+  background: #eaf1f6;
+  border-color: #a9bdca;
+  color: #4d5f6b;
 }
 
 .field input[aria-invalid='true'],
@@ -539,12 +550,12 @@
 }
 
 .form-footer {
-  min-height: 49px;
+  min-height: 44px;
   display: grid;
   grid-template-columns: 1fr;
   align-items: center;
-  padding: 7px 12px;
-  border-top: 1px solid #737373;
+  padding: 6px 12px;
+  border-top: 1px solid #8da7b7;
   background: #fff;
 }
 
@@ -565,14 +576,14 @@
 
 .action-button {
   min-width: 66px;
-  height: 27px;
-  padding: 3px 12px;
-  border: 1px solid #a0b2bd;
+  height: 26px;
+  padding: 2px 12px;
+  border: 1px solid #8da7b7;
   border-radius: 3px;
-  background: #f7fafb;
-  color: #202020;
-  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 12px;
+  background: #f5f9fc;
+  color: #173d66;
+  font-family: Arial, sans-serif;
+  font-size: 11.5px;
 }
 
 .action-button:hover:not(:disabled) {
@@ -669,10 +680,10 @@
 }
 
 .address-subtab.active {
-  border-color: #a9bdca;
-  border-radius: 4px 4px 0 0;
+  border-color: #222;
+  border-radius: 0;
   background: #fff;
-  color: #173d66;
+  color: #111;
   font-weight: 700;
 }
 
@@ -684,10 +695,9 @@
 
 .address-entry {
   padding: 9px 10px 12px;
-  border: 1px solid #ccdbe4;
-  border-radius: 4px;
+  border: 1px solid #222;
+  border-radius: 0;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.06);
 }
 
 .address-entry-heading {
@@ -1199,31 +1209,51 @@
 }
 
 .basic-row:nth-child(2) {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .basic-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  column-gap: 15px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 14px;
   align-items: start;
 }
 
 .basic-row .field {
-  min-height: 21px;
-  grid-template-columns: minmax(90px, 118px) minmax(0, 1fr);
-  grid-template-rows: 21px minmax(0, auto);
+  min-height: 24px;
+  grid-template-columns: 118px minmax(0, 1fr);
+  grid-template-rows: 24px minmax(0, auto);
+  column-gap: 8px;
 }
 
 .basic-row .field-multipart {
-  grid-template-columns: minmax(76px, 92px) minmax(0, 1fr);
+  grid-column: 1 / span 2;
+  grid-template-columns: 118px minmax(0, 1fr);
+}
+
+.basic-row:nth-child(2) .basic-check-actions {
+  grid-column: 3;
+}
+
+.basic-row:nth-child(3) .field:first-child {
+  grid-column: 1 / span 3;
 }
 
 .basic-row .field input,
 .basic-row .field select {
-  height: 21px;
-  padding: 2px 4px;
+  height: 24px;
+  padding: 2px 6px;
   font-size: 11px;
+}
+
+.form-content-page-0 {
+  padding: 10px 12px 10px;
+}
+
+.form-content-page-0 .section-actions-row {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 0;
 }
 
 .basic-row .field > label {
@@ -1244,9 +1274,9 @@
 }
 
 .basic-row .small-action-button {
-  min-height: 21px;
-  padding: 1px 5px;
-  font-size: 10px;
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 10.5px;
 }
 
 .basic-slot {
@@ -1678,5 +1708,96 @@
   .table-scroll .document-table th:nth-child(10),
   .table-scroll .document-table td:nth-child(10) {
     width: 12%;
+  }
+}
+
+/* ==========================================================================
+   EXACT PPT-MEASURED FIELD WIDTHS (CIF_Details.pptx Slides 1-8, 1in = 96px)
+   ========================================================================== */
+@media (min-width: 901px) {
+  .cif-app .field > input,
+  .cif-app .field > select {
+    max-width: 128px;
+  }
+
+  .cif-app .field > .input-action-group > input {
+    flex: 0 1 128px;
+    width: 128px;
+    max-width: 128px;
+  }
+
+  /* Slide 1: Basic Info */
+  .cif-app .field > input[name='customerNo'] {
+    max-width: 100px; /* 1.04in */
+  }
+
+  .cif-app .field > input[name='age'] {
+    max-width: 64px; /* 0.65in */
+  }
+
+  .cif-app .basic-row:nth-child(3) .field:first-child {
+    grid-column: 1 / span 3;
+  }
+
+  .cif-app .field > input[name='aliasName'] {
+    max-width: 455px; /* 4.74in */
+  }
+
+  .cif-app .basic-row .field-multipart .name-parts {
+    max-width: 426px; /* 0.32in + 3*1.33in */
+  }
+
+  .cif-app .basic-row .field-multipart .name-parts select {
+    flex: 0 0 42px;
+    width: 42px;
+  }
+
+  .cif-app .basic-row .field-multipart .name-parts input {
+    flex: 0 1 124px;
+    width: 124px;
+  }
+
+  /* Context header (Slides 2-9) */
+  .form-content:not(.form-content-page-0) .customer-context .field-kyc-name .name-parts {
+    max-width: 438px; /* 4.56in */
+  }
+
+  .form-content:not(.form-content-page-0) .customer-context .field > input[name='customerOpenDate'] {
+    max-width: 128px; /* 1.33in */
+  }
+
+  /* Slide 4: Address */
+  .cif-app .address-grid .field > input[name='flatHouseNo'],
+  .cif-app .address-grid .field > input[name='roadStreetName'],
+  .cif-app .address-grid .field > input[name='landmark'] {
+    max-width: 453px; /* 4.72in */
+  }
+
+  .cif-app .address-grid .field > input[name='town'],
+  .cif-app .address-grid .field > input[name='city'],
+  .cif-app .address-grid .field > input[name='state'] {
+    max-width: 198px; /* 2.06in */
+  }
+
+  .cif-app .address-grid .field > input[name='pinCode'],
+  .cif-app .address-grid .field > select[name='country'] {
+    max-width: 132px; /* 1.37in */
+  }
+
+  /* Slide 5: Phone / Email */
+  .cif-app .phone-mail-grid .field > input[name='registeredMobile'],
+  .cif-app .phone-mail-grid .field > input[name='alternateMobile'],
+  .cif-app .phone-mail-grid .field > input[name='personalMailId'] {
+    max-width: 172px; /* 1.79in */
+  }
+
+  /* Slide 6: Employment Details */
+  .cif-app .employment-grid .field > input[name='employerName'] {
+    max-width: 506px; /* 5.27in */
+  }
+
+  /* Slide 7: Networth */
+  .cif-app .networth-entry-grid .field > input[name='networthRs'] {
+    max-width: 169px; /* 1.76in */
   }
 }

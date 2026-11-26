@@ -4,6 +4,7 @@ import CustomerLanding from './CustomerLanding.jsx'
 import RemainingCustomerPages from './RemainingCustomerPages.jsx'
 import DepositModule from './DepositModule.jsx'
 import ProductModule from './ProductModule.jsx'
+import TransactionModule from './TransactionModule.jsx'
 import { allSubmodules } from './customerNavigation.js'
 import './App.css'
 
@@ -42,7 +43,17 @@ export default function App() {
     if (page.startsWith('deposit-cheque-stop')) return 'Stop Payment Maintenance'
     if (page.startsWith('deposit-cheque-enquiry')) return 'Fate of Cheque'
     if (page.startsWith('deposit-cheque-')) return 'Cheque Book Module'
+    if (page === 'product-user-landing') return 'User Module'
+    if (page === 'product-share-landing') return 'Share Module'
+    if (page === 'product-parameters-landing') return 'Parameters Module'
+    if (page === 'product-bank-landing') return 'Bank Module'
+    if (page === 'product-landing') return 'Product & Parameters'
     if (page.startsWith('product-')) return 'Product & Parameters'
+    if (page === 'txn-cash-landing') return 'Cash Transaction'
+    if (page === 'txn-transfer-landing') return 'Transfer Transaction'
+    if (page === 'txn-clearing-landing') return 'Clearing'
+    if (page === 'txn-landing') return 'Transaction Module'
+    if (page.startsWith('txn-')) return 'Transaction Module'
 
     return ''
   }
@@ -56,7 +67,7 @@ export default function App() {
       setActivePage(page)
       if (title) {
         setSubmoduleTitle(title)
-      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'product-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' || page === 'dashboard') {
+      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'product-landing' || page === 'txn-landing' || page === 'txn-cash-landing' || page === 'txn-transfer-landing' || page === 'txn-clearing-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' || page === 'product-user-landing' || page === 'product-share-landing' || page === 'product-parameters-landing' || page === 'product-bank-landing' || page === 'dashboard') {
         setSubmoduleTitle('')
       }
     } else if (title && title !== submoduleTitle) {
@@ -66,7 +77,7 @@ export default function App() {
 
   const goBack = () => {
     // If currently on any module landing page, navigate directly to dashboard
-    if (activePage === 'customer-landing' || activePage === 'deposit-landing' || activePage === 'product-landing') {
+    if (activePage === 'customer-landing' || activePage === 'deposit-landing' || activePage === 'product-landing' || activePage === 'txn-landing') {
       navigationHistory.current = []
       setActivePage('dashboard')
       setSubmoduleTitle('')
@@ -75,11 +86,136 @@ export default function App() {
       return
     }
 
-    // If currently on any Product & Parameters page, return directly to product-landing
-    if (activePage.startsWith('product-')) {
+    // If on Transaction Level 2 landings, return to txn-landing (3 submodule boxes)
+    if (
+      activePage === 'txn-cash-landing' ||
+      activePage === 'txn-transfer-landing' ||
+      activePage === 'txn-clearing-landing'
+    ) {
+      navigationHistory.current = []
+      setActivePage('txn-landing')
+      setSubmoduleTitle('Transaction Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Cash Transaction pages, return to txn-cash-landing
+    if (
+      activePage === 'txn-cash-payment' ||
+      activePage === 'txn-cash-denomination' ||
+      activePage === 'txn-vault-from' ||
+      activePage === 'txn-vault-to' ||
+      activePage === 'txn-user-to-user' ||
+      activePage === 'txn-exchange-customer'
+    ) {
+      navigationHistory.current = []
+      setActivePage('txn-cash-landing')
+      setSubmoduleTitle('Cash Transaction')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Transfer Transaction pages, return to txn-transfer-landing
+    if (
+      activePage === 'txn-casa-to-casa' ||
+      activePage === 'txn-change-status' ||
+      activePage === 'txn-neft-rtgs-imps'
+    ) {
+      navigationHistory.current = []
+      setActivePage('txn-transfer-landing')
+      setSubmoduleTitle('Transfer Transaction')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Clearing pages, return to txn-clearing-landing
+    if (activePage.startsWith('txn-clearing-')) {
+      navigationHistory.current = []
+      setActivePage('txn-clearing-landing')
+      setSubmoduleTitle('Clearing')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // Fallback for any other Transaction page
+    if (activePage.startsWith('txn-')) {
+      navigationHistory.current = []
+      setActivePage('txn-landing')
+      setSubmoduleTitle('Transaction Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Product Level 2 landings or Level 1 direct pages, return to product-landing
+    if (
+      activePage === 'product-user-landing' ||
+      activePage === 'product-share-landing' ||
+      activePage === 'product-parameters-landing' ||
+      activePage === 'product-bank-landing' ||
+      activePage === 'product-cts' ||
+      activePage.startsWith('product-lookup')
+    ) {
       navigationHistory.current = []
       setActivePage('product-landing')
-      setSubmoduleTitle('')
+      setSubmoduleTitle('Product & Parameters')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on User submodules, return to product-user-landing
+    if (
+      activePage.startsWith('product-user-') ||
+      activePage === 'product-designation-role'
+    ) {
+      navigationHistory.current = []
+      setActivePage('product-user-landing')
+      setSubmoduleTitle('User Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Share submodules, return to product-share-landing
+    if (activePage.startsWith('product-share-')) {
+      navigationHistory.current = []
+      setActivePage('product-share-landing')
+      setSubmoduleTitle('Share Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Parameters submodules, return to product-parameters-landing
+    if (
+      activePage.startsWith('product-cash-') ||
+      activePage.startsWith('product-product-') ||
+      activePage.startsWith('product-scheme-') ||
+      activePage.startsWith('product-exception-') ||
+      activePage === 'product-balance-view' ||
+      activePage === 'product-loan-balance-view'
+    ) {
+      navigationHistory.current = []
+      setActivePage('product-parameters-landing')
+      setSubmoduleTitle('Parameters Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Bank submodules, return to product-bank-landing
+    if (
+      activePage.startsWith('product-bank-') ||
+      activePage.startsWith('product-branch-')
+    ) {
+      navigationHistory.current = []
+      setActivePage('product-bank-landing')
+      setSubmoduleTitle('Bank Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -135,6 +271,16 @@ export default function App() {
       return
     }
 
+    // If currently on any other Product & Parameters page, return directly to product-landing
+    if (activePage.startsWith('product-')) {
+      navigationHistory.current = []
+      setActivePage('product-landing')
+      setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
     // If currently on any Customer page, return directly to customer-landing
     if (activePage !== 'dashboard') {
       navigationHistory.current = []
@@ -181,10 +327,60 @@ export default function App() {
       'product and parameters'.startsWith(query) ||
       'product parameters'.startsWith(query) ||
       'product module'.startsWith(query) ||
-      'product'.startsWith(query) ||
-      'parameters'.startsWith(query)
+      'product'.startsWith(query)
     ) {
       navigateTo('product-landing', 'Product & Parameters')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'user module' ||
+      query === 'user'
+    ) {
+      navigateTo('product-user-landing', 'User Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'share module' ||
+      query === 'share'
+    ) {
+      navigateTo('product-share-landing', 'Share Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'parameters module' ||
+      query === 'parameters'
+    ) {
+      navigateTo('product-parameters-landing', 'Parameters Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'bank module' ||
+      query === 'bank'
+    ) {
+      navigateTo('product-bank-landing', 'Bank Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'transaction' ||
+      query === 'transaction module' ||
+      'transaction module'.startsWith(query)
+    ) {
+      navigateTo('txn-landing', 'Transaction Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -309,6 +505,18 @@ export default function App() {
     )
   }
 
+  if (activePage.startsWith('txn-')) {
+    return (
+      <TransactionModule
+        page={activePage}
+        pageTitle={activePage === 'txn-landing' ? 'Transaction Module' : currentHeading}
+        onPageChange={navigateTo}
+        onBack={goBack}
+        {...headerProps}
+      />
+    )
+  }
+
   if (activePage !== 'dashboard') {
     const module = activePage.startsWith('corporate') ? 'corporate'
       : activePage.startsWith('kyc') ? 'kyc' : 'tds'
@@ -355,6 +563,14 @@ export default function App() {
             >
               <strong>Product & Parameters</strong>
               <span>User Creation & Maintenance, Share, Scheme, Bank & Exception Masters</span>
+            </button>
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('txn-landing', 'Transaction Module')}
+            >
+              <strong>Transaction Module</strong>
+              <span>Cash, Vault, User-to-User, CASA Transfer, NEFT/RTGS/IMPS & Clearing</span>
             </button>
           </div>
         </div>

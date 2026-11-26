@@ -1,0 +1,209 @@
+/* Transaction Module Styles - Reuses CBS Product & Deposit design tokens */
+.txn-top-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1.05fr);
+  column-gap: 12px;
+  row-gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #d4e3ed;
+}
+
+.txn-top-strip-6 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #d4e3ed;
+}
+
+.txn-top-strip-6 .product-field {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 6px;
+}
+
+.txn-acc-row-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: center;
+}
+
+.txn-acc-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
+  column-gap: 14px;
+  align-items: center;
+}
+
+.txn-section-header {
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #173d66;
+  background: #edf5fa;
+  border: 1px solid #c8d8e4;
+  border-radius: 3px;
+  padding: 3px 10px;
+  margin: 6px 0 6px;
+  letter-spacing: 0.3px;
+}
+
+.txn-section-box {
+  border: 1px solid #d4e3ed;
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: #fbfdff;
+}
+
+.txn-utility-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin-top: 8px;
+  background: #f4f8fb;
+  border: 1px solid #d4e3ed;
+  border-radius: 4px;
+}
+
+.txn-denom-dual {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.txn-denom-dual-reversed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  column-gap: 18px;
+  align-items: start;
+  margin-top: 12px;
+}
+
+.txn-denom-heading {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #173d66;
+  margin: 0 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.txn-denom-table th,
+.txn-denom-table td {
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.txn-denom-table input {
+  height: 24px;
+  text-align: right;
+}
+
+.txn-image-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  column-gap: 16px;
+  margin: 10px 0 12px;
+}
+
+.txn-image-box {
+  border: 1px solid #222;
+  background: #ffffff;
+  border-radius: 0;
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  color: #333;
+  font-family: Arial, sans-serif;
+  font-size: 11.5px;
+}
+
+.txn-w-sm {
+  max-width: 150px;
+}
+
+.txn-w-md {
+  max-width: 185px;
+}
+
+.txn-w-lg {
+  max-width: 240px;
+}
+
+/* ==========================================================================
+   EXACT PPT-MEASURED FIELD WIDTHS (transaction_module.pptx Slides 2-12, 1in = 96px)
+   ========================================================================== */
+@media (min-width: 901px) {
+  .txn-top-strip .product-field > input,
+  .txn-top-strip .product-field > select,
+  .txn-top-strip-6 .product-field > input,
+  .txn-top-strip-6 .product-field > select,
+  .txn-section-box .product-field > input,
+  .txn-section-box .product-field > select {
+    max-width: 128px; /* 1.32-1.33in standard */
+  }
+
+  .txn-top-strip-6 .product-field > input#neft-txnno {
+    max-width: 110px; /* 1.14in */
+  }
+
+  .txn-section-box .product-field > input#cp-amt,
+  .txn-section-box .product-field > input#cc-amt,
+  .txn-section-box .product-field > input#cc-cr-amt,
+  .txn-section-box .product-field > input#cs-amt,
+  .product-form-container .product-field > input#cp-amount {
+    max-width: 211px; /* 2.20in */
+  }
+
+  .txn-section-box .product-field > input#neft-benacc {
+    max-width: 167px; /* 1.74in */
+  }
+
+  .txn-section-box .product-field > input#neft-benname,
+  .txn-section-box .product-field > input#neft-bank {
+    max-width: 324px; /* 3.37in */
+  }
+
+  .txn-section-box .product-field > input#img-acc,
+  .txn-section-box .product-field > input#img-status,
+  .txn-section-box .product-field > input#img-instno,
+  .txn-section-box .product-field > input#img-amt,
+  .txn-section-box .product-field > input#img-bal,
+  .txn-section-box .product-field > input#img-date {
+    max-width: 110px; /* 1.15in */
+  }
+
+  .txn-section-box .product-field > input#img-payee {
+    max-width: 224px; /* 2.33in */
+  }
+}
+
+.txn-pass-reject-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 960px) {
+  .txn-top-strip,
+  .txn-top-strip-6,
+  .txn-denom-dual,
+  .txn-denom-dual-reversed,
+  .txn-image-panels {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+}
