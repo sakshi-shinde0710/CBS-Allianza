@@ -1,0 +1,279 @@
+/* Loan Module Styles - Reuses CBS Product & Deposit design tokens with exact PPT dimensions (1in = 96px) */
+
+.loan-form-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.loan-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 14px;
+  align-items: center;
+}
+
+.loan-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  align-items: center;
+}
+
+.loan-span-2 {
+  grid-column: 1 / span 2;
+}
+
+.loan-col-3 {
+  grid-column: 3;
+}
+
+.loan-col-2 {
+  grid-column: 2;
+}
+
+.loan-context-box {
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #bdcdd6;
+}
+
+.loan-section-box {
+  border: 1px solid #bdcdd6;
+  border-radius: 3px;
+  background: #f5f9fc;
+  padding: 10px 12px;
+  margin-top: 6px;
+}
+
+.loan-section-title {
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #173d66;
+  background: #dce8f2;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  padding: 3px 10px;
+  margin-bottom: 8px;
+}
+
+.loan-inline-suffix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.loan-suffix-text {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #173d66;
+  white-space: nowrap;
+}
+
+.loan-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+
+.loan-sub-heading-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 4px;
+}
+
+.loan-sub-heading-bar h4 {
+  margin: 0 auto;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #173d66;
+}
+
+.loan-repay-modal {
+  max-width: 480px;
+  margin: 10px auto 0;
+  padding: 12px 18px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #f5f9fc;
+}
+
+.loan-repay-modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.loan-gold-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 10px;
+}
+
+.loan-gold-radio-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 1px solid #bdcdd6;
+  border-radius: 3px;
+  background: #f5f9fc;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #111;
+}
+
+.loan-radio-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loan-radio-group strong {
+  color: #173d66;
+}
+
+.loan-radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.loan-charges-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 440px;
+  margin-top: 8px;
+}
+
+/* Exact PPT Widths (1in = 96px) */
+@media (min-width: 901px) {
+  .loan-page .product-field > input,
+  .loan-page .product-field > select,
+  .loan-page .loan-inline-suffix > input,
+  .loan-page .loan-inline-suffix > select {
+    max-width: 128px; /* 1.33in standard */
+  }
+
+  .loan-page .product-field > input.loan-w-custno {
+    max-width: 100px; /* 1.04in */
+  }
+
+  .loan-page .product-field > input.loan-w-cibil {
+    max-width: 100px; /* 1.04in */
+  }
+
+  .loan-page .product-field > input.loan-w-offset {
+    max-width: 56px; /* 0.58in */
+  }
+
+  .loan-page .product-field > select.loan-w-mor-yn,
+  .loan-page .product-field > input.loan-w-mor-yn {
+    max-width: 62px; /* 0.64in */
+  }
+
+  .loan-page .loan-inline-suffix > input.loan-w-mor-from {
+    max-width: 91px; /* 0.95in */
+  }
+
+  .loan-page .loan-inline-suffix > input.loan-w-mor-to {
+    max-width: 81px; /* 0.84in */
+  }
+
+  .loan-page .product-field > input.loan-w-name-lg {
+    max-width: 464px; /* 4.83in */
+  }
+
+  .loan-page .product-field > input.loan-w-name-md {
+    max-width: 356px; /* 3.71in */
+  }
+
+  .loan-page .product-field > input.loan-w-freeze {
+    max-width: 267px; /* 2.78in */
+  }
+
+  .loan-page .product-field > input.loan-w-bank {
+    max-width: 447px; /* 4.66in */
+  }
+
+  .loan-page .multi-input-row .loan-code-sm {
+    flex: 0 0 64px;
+    width: 64px; /* 0.67in */
+  }
+
+  .loan-page .multi-input-row .loan-desc-lg {
+    flex: 0 1 383px;
+    max-width: 383px; /* 3.99in */
+  }
+
+  .loan-page .multi-input-row .loan-desc-md {
+    flex: 0 1 275px;
+    max-width: 275px; /* 2.86in */
+  }
+
+  .loan-page .multi-input-row .loan-rm-code {
+    flex: 0 0 46px;
+    width: 46px; /* 0.48in */
+  }
+
+  .loan-page .multi-input-row .loan-rm-name {
+    flex: 0 1 403px;
+    max-width: 403px; /* 4.20in */
+  }
+
+  .loan-page .multi-input-row .loan-prefix {
+    flex: 0 0 42px;
+    width: 42px;
+  }
+
+  .loan-page .multi-input-row .loan-name-part {
+    flex: 0 1 128px;
+    max-width: 128px;
+  }
+
+  .loan-page .multi-input-row .loan-alias-input {
+    flex: 0 1 412px;
+    max-width: 412px; /* 4.29in */
+  }
+
+  .loan-page .multi-input-row .loan-adv-code {
+    flex: 0 0 50px;
+    width: 50px; /* 0.52in */
+  }
+
+  .loan-page .multi-input-row .loan-adv-name {
+    flex: 0 1 348px;
+    max-width: 348px; /* 3.62in */
+  }
+}
+
+@media (max-width: 900px) {
+  .loan-row,
+  .loan-row-2,
+  .loan-gold-bottom-row {
+    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .loan-span-2,
+  .loan-col-2,
+  .loan-col-3 {
+    grid-column: auto;
+  }
+}

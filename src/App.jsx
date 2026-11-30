@@ -5,6 +5,7 @@ import RemainingCustomerPages from './RemainingCustomerPages.jsx'
 import DepositModule from './DepositModule.jsx'
 import ProductModule from './ProductModule.jsx'
 import TransactionModule from './TransactionModule.jsx'
+import LoanModule from './LoanModule.jsx'
 import { allSubmodules } from './customerNavigation.js'
 import './App.css'
 
@@ -54,6 +55,8 @@ export default function App() {
     if (page === 'txn-clearing-landing') return 'Clearing'
     if (page === 'txn-landing') return 'Transaction Module'
     if (page.startsWith('txn-')) return 'Transaction Module'
+    if (page === 'loan-landing') return 'Loan Module'
+    if (page.startsWith('loan-')) return 'Loan Module'
 
     return ''
   }
@@ -67,7 +70,7 @@ export default function App() {
       setActivePage(page)
       if (title) {
         setSubmoduleTitle(title)
-      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'product-landing' || page === 'txn-landing' || page === 'txn-cash-landing' || page === 'txn-transfer-landing' || page === 'txn-clearing-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' || page === 'product-user-landing' || page === 'product-share-landing' || page === 'product-parameters-landing' || page === 'product-bank-landing' || page === 'dashboard') {
+      } else if (page === 'customer-landing' || page === 'deposit-landing' || page === 'product-landing' || page === 'txn-landing' || page === 'loan-landing' || page === 'txn-cash-landing' || page === 'txn-transfer-landing' || page === 'txn-clearing-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' || page === 'product-user-landing' || page === 'product-share-landing' || page === 'product-parameters-landing' || page === 'product-bank-landing' || page === 'dashboard') {
         setSubmoduleTitle('')
       }
     } else if (title && title !== submoduleTitle) {
@@ -77,7 +80,7 @@ export default function App() {
 
   const goBack = () => {
     // If currently on any module landing page, navigate directly to dashboard
-    if (activePage === 'customer-landing' || activePage === 'deposit-landing' || activePage === 'product-landing' || activePage === 'txn-landing') {
+    if (activePage === 'customer-landing' || activePage === 'deposit-landing' || activePage === 'product-landing' || activePage === 'txn-landing' || activePage === 'loan-landing') {
       navigationHistory.current = []
       setActivePage('dashboard')
       setSubmoduleTitle('')
@@ -146,6 +149,15 @@ export default function App() {
       navigationHistory.current = []
       setActivePage('txn-landing')
       setSubmoduleTitle('Transaction Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage.startsWith('loan-')) {
+      navigationHistory.current = []
+      setActivePage('loan-landing')
+      setSubmoduleTitle('Loan Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -387,6 +399,17 @@ export default function App() {
     }
 
     if (
+      query === 'loan' ||
+      query === 'loan module' ||
+      'loan module'.startsWith(query)
+    ) {
+      navigateTo('loan-landing', 'Loan Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
       query === 'standing instruction' ||
       query === 'standing instructions' ||
       query === 'standing instruction module' ||
@@ -517,6 +540,18 @@ export default function App() {
     )
   }
 
+  if (activePage.startsWith('loan-')) {
+    return (
+      <LoanModule
+        page={activePage}
+        pageTitle={activePage === 'loan-landing' ? 'Loan Module' : currentHeading}
+        onPageChange={navigateTo}
+        onBack={goBack}
+        {...headerProps}
+      />
+    )
+  }
+
   if (activePage !== 'dashboard') {
     const module = activePage.startsWith('corporate') ? 'corporate'
       : activePage.startsWith('kyc') ? 'kyc' : 'tds'
@@ -571,6 +606,14 @@ export default function App() {
             >
               <strong>Transaction Module</strong>
               <span>Cash, Vault, User-to-User, CASA Transfer, NEFT/RTGS/IMPS & Clearing</span>
+            </button>
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('loan-landing', 'Loan Module')}
+            >
+              <strong>Loan Module</strong>
+              <span>Account Creation, Gold Loan Maintenance & Deposit Loan Account Creation</span>
             </button>
           </div>
         </div>

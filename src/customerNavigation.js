@@ -166,7 +166,6 @@ export const transactionMainModules = [
 
 export const transactionCashSubmodules = [
   { name: 'Cash Payment / Receipt', programName: 'TXNCP', tableName: 'TX9001', page: 'txn-cash-payment' },
-  { name: 'Denomination Entry', programName: 'TXNDEN', tableName: 'TX9010', page: 'txn-cash-denomination' },
   { name: 'Transfer from Vault', programName: 'TXNVF', tableName: 'TX9002', page: 'txn-vault-from' },
   { name: 'Transfer to Vault', programName: 'TXNVT', tableName: 'TX9003', page: 'txn-vault-to' },
   { name: 'Transfer from User to User', programName: 'TXNUU', tableName: 'TX9004', page: 'txn-user-to-user' },
@@ -191,8 +190,13 @@ export const transactionSubmodules = [
 ]
 
 export const transactionScreenAliases = [
-  { name: 'Cash Transaction – Denomination Entry', programName: 'TXNDEN', tableName: 'TX9010', page: 'txn-cash-denomination' },
   { name: 'Clearing – Inward Files Handling', programName: 'TXNCLG1', tableName: 'TX9009', page: 'txn-clearing-inward' },
+]
+
+export const loanSubmodules = [
+  { name: 'Account Creation', programName: 'LNACCR', tableName: 'LN1001', page: 'loan-account-creation' },
+  { name: 'Gold Loan Maintenance', programName: 'LNGOLD', tableName: 'LN2001', page: 'loan-gold-maintenance' },
+  { name: 'Deposit Loan Account Creation', programName: 'LNDEP', tableName: 'LN3001', page: 'loan-deposit-creation' },
 ]
 
 export const allSubmodules = [
@@ -207,6 +211,7 @@ export const allSubmodules = [
   ...transactionMainModules,
   ...transactionSubmodules,
   ...transactionScreenAliases,
+  ...loanSubmodules,
 ]
 
 export const customerNavigationGroups = [

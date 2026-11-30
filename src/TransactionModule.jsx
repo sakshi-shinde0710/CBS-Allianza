@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import {
-  transactionMainModules,
   transactionCashSubmodules,
   transactionTransferSubmodules,
   transactionClearingSubmodules,
@@ -46,6 +45,22 @@ export default function TransactionModule({
   const [denomCounts, setDenomCounts] = useState({})
   const [neftAmount, setNeftAmount] = useState('')
   const [neftChargesEnabled, setNeftChargesEnabled] = useState('Yes')
+  const [overviewEntryDate, setOverviewEntryDate] = useState('')
+  const [overviewBranch, setOverviewBranch] = useState('001')
+  const [overviewRows, setOverviewRows] = useState(() =>
+    Array.from({ length: 8 }, (_, idx) => ({
+      id: idx + 1,
+      date: '',
+      setNo: '',
+      scrollNo: '',
+      accountNo: '',
+      accountName: '',
+      instrumentNo: '',
+      drCr: '',
+      amount: '',
+      particulars: '',
+    }))
+  )
 
   if (page !== prevPage) {
     setPrevPage(page)
@@ -135,25 +150,134 @@ export default function TransactionModule({
     </div>
   )
 
-  // Transaction Level 1 Landing Page (ONLY 3 Submodule Boxes: Cash Transaction, Transfer Transaction, Clearing)
+  // Transaction Page 1: Transaction Module Overview (CASH / TRANSFER / CLEARING + Ledger Table)
   if (page === 'txn-landing') {
+    const overviewCards = [
+      { key: 'cash', title: 'CASH', targetPage: 'txn-cash-landing', targetTitle: 'Cash Transaction' },
+      { key: 'transfer', title: 'TRANSFER', targetPage: 'txn-transfer-landing', targetTitle: 'Transfer Transaction' },
+      { key: 'clearing', title: 'CLEARING', targetPage: 'txn-clearing-landing', targetTitle: 'Clearing' },
+    ]
+
+    const addOverviewRow = () => {
+      setOverviewRows((prev) => [
+        ...prev,
+        {
+          id: prev.length + 1,
+          date: overviewEntryDate || '',
+          setNo: '',
+          scrollNo: '',
+          accountNo: '',
+          accountName: '',
+          instrumentNo: '',
+          drCr: '',
+          amount: '',
+          particulars: '',
+        },
+      ])
+    }
+
+    const updateOverviewCell = (id, field, value) => {
+      setOverviewRows((prev) =>
+        prev.map((row) => (row.id === id ? { ...row, [field]: value } : row))
+      )
+    }
+
     return (
-      <main className="cif-app product-page product-landing-page">
-        <BankingHeader pageTitle="Transaction Module" {...headerProps} />
-        <section className="work-area module-landing">
-          <h1>Transaction Module</h1>
-          <p>Select a submodule to open its pages.</p>
-          <div className="module-box-grid">
-            {transactionMainModules.map((item) => (
-              <button
-                className="module-box"
-                key={item.name}
-                type="button"
-                onClick={() => onPageChange(item.page, item.name)}
-              >
-                <strong>{item.name}</strong>
+      <main className="cif-app product-page">
+        <BankingHeader pageTitle={pageTitle || 'Transaction Module'} {...headerProps} />
+        <section className="work-area product-work-area">
+          <div className="product-form-content txn-overview-content">
+            <div className="txn-overview-top">
+              <div className="product-field txn-overview-top-field">
+                <label htmlFor="txn-ov-date">Entry Date</label>
+                <input
+                  id="txn-ov-date"
+                  type="date"
+                  value={overviewEntryDate}
+                  onChange={(e) => setOverviewEntryDate(e.target.value)}
+                />
+              </div>
+              <div className="product-field txn-overview-top-field">
+                <label htmlFor="txn-ov-branch">Branch</label>
+                <select
+                  id="txn-ov-branch"
+                  value={overviewBranch}
+                  onChange={(e) => setOverviewBranch(e.target.value)}
+                >
+                  <option value="001">001 - Head Office</option>
+                  <option value="002">002 - City Branch</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="txn-overview-cards">
+              {overviewCards.map((card) => (
+                <div className="txn-overview-col" key={card.key}>
+                  <button
+                    type="button"
+                    className="txn-overview-box"
+                    onClick={() => onPageChange(card.targetPage, card.targetTitle)}
+                  >
+                    {card.title}
+                  </button>
+                  <div className="txn-overview-dc-grid">
+                    <label htmlFor={`txn-${card.key}-dr-cnt`}>Debit</label>
+                    <input id={`txn-${card.key}-dr-cnt`} type="text" className="txn-ov-sm" aria-label={`${card.title} Debit Count`} />
+                    <input type="text" className="txn-ov-lg" aria-label={`${card.title} Debit Amount`} />
+
+                    <label htmlFor={`txn-${card.key}-cr-cnt`}>Credit</label>
+                    <input id={`txn-${card.key}-cr-cnt`} type="text" className="txn-ov-sm" aria-label={`${card.title} Credit Count`} />
+                    <input type="text" className="txn-ov-lg" aria-label={`${card.title} Credit Amount`} />
+                  </div>
+                  <button
+                    type="button"
+                    className="product-btn-sm txn-overview-view-btn"
+                    onClick={() => onPageChange(card.targetPage, card.targetTitle)}
+                  >
+                    View Details
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="txn-overview-table-actions">
+              <button type="button" className="product-btn-sm" onClick={addOverviewRow}>
+                Create New
               </button>
-            ))}
+            </div>
+
+            <div className="product-table-wrapper txn-overview-table-wrap">
+              <table className="product-table txn-overview-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: '9%' }}>Date</th>
+                    <th style={{ width: '6%' }}>Set No</th>
+                    <th style={{ width: '7%' }}>Scroll No</th>
+                    <th style={{ width: '12%' }}>Account No</th>
+                    <th style={{ width: '22%' }}>Account Name</th>
+                    <th style={{ width: '11%' }}>Instrument No</th>
+                    <th style={{ width: '6%' }}>Dr / Cr</th>
+                    <th style={{ width: '10%' }}>Amount</th>
+                    <th style={{ width: '17%' }}>Particulars</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {overviewRows.map((row) => (
+                    <tr key={row.id}>
+                      <td><input type="text" value={row.date} onChange={(e) => updateOverviewCell(row.id, 'date', e.target.value)} aria-label={`Date row ${row.id}`} /></td>
+                      <td><input type="text" value={row.setNo} onChange={(e) => updateOverviewCell(row.id, 'setNo', e.target.value)} aria-label={`Set No row ${row.id}`} /></td>
+                      <td><input type="text" value={row.scrollNo} onChange={(e) => updateOverviewCell(row.id, 'scrollNo', e.target.value)} aria-label={`Scroll No row ${row.id}`} /></td>
+                      <td><input type="text" value={row.accountNo} onChange={(e) => updateOverviewCell(row.id, 'accountNo', e.target.value)} aria-label={`Account No row ${row.id}`} /></td>
+                      <td><input type="text" value={row.accountName} onChange={(e) => updateOverviewCell(row.id, 'accountName', e.target.value)} aria-label={`Account Name row ${row.id}`} /></td>
+                      <td><input type="text" value={row.instrumentNo} onChange={(e) => updateOverviewCell(row.id, 'instrumentNo', e.target.value)} aria-label={`Instrument No row ${row.id}`} /></td>
+                      <td><input type="text" value={row.drCr} onChange={(e) => updateOverviewCell(row.id, 'drCr', e.target.value)} aria-label={`Dr / Cr row ${row.id}`} /></td>
+                      <td><input type="text" value={row.amount} onChange={(e) => updateOverviewCell(row.id, 'amount', e.target.value)} aria-label={`Amount row ${row.id}`} /></td>
+                      <td><input type="text" value={row.particulars} onChange={(e) => updateOverviewCell(row.id, 'particulars', e.target.value)} aria-label={`Particulars row ${row.id}`} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </main>
@@ -356,7 +480,7 @@ export default function TransactionModule({
               <div className="product-form-container">
                 {renderTopStrip('den')}
 
-                <div className="product-grid-2" style={{ marginBottom: '12px' }}>
+                <div className="product-grid-3" style={{ marginBottom: '12px' }}>
                   <div className="product-field">
                     <label htmlFor="den-empcode">Emp. Code</label>
                     <div className="multi-input-row">
@@ -365,8 +489,12 @@ export default function TransactionModule({
                     </div>
                   </div>
                   <div className="product-field">
+                    <label htmlFor="den-cashpayment">Cash Payment</label>
+                    <input id="den-cashpayment" type="number" placeholder="0.00" style={{ maxWidth: '128px' }} />
+                  </div>
+                  <div className="product-field">
                     <label htmlFor="den-activity">Activity</label>
-                    <select id="den-activity" defaultValue="Cash Payment">
+                    <select id="den-activity" defaultValue="Cash Payment" style={{ maxWidth: '128px' }}>
                       <option>Cash Payment</option>
                       <option>Cash Receipt</option>
                     </select>
@@ -491,7 +619,7 @@ export default function TransactionModule({
 
               <div className="txn-denom-dual">
                 <div>
-                  <div className="txn-denom-heading">&nbsp;</div>
+                  <div className="txn-denom-heading">AVAILABLE BALANCE IN VAULT</div>
                   <table className="product-table txn-denom-table">
                     <thead>
                       <tr>

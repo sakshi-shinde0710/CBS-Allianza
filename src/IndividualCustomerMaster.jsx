@@ -189,6 +189,7 @@ export function BankingHeader({
       { label: 'Parameters Module', searchText: 'parameters module parameters' },
       { label: 'Bank Module', searchText: 'bank module bank' },
       { label: 'Transaction Module', searchText: 'transaction module transaction' },
+      { label: 'Loan Module', searchText: 'loan module loan' },
     ]
 
     const matchingModules = moduleSearchOptions.filter(
