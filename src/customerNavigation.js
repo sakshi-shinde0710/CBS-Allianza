@@ -53,25 +53,83 @@ export const depositScreenAliases = [
   { name: 'Deposit Account Creation', programName: 'AADAC', tableName: 'DM9019', page: 'deposit-td-create' },
 ]
 
-export const productSubmodules = [
+export const productMainModules = [
+  { name: 'User Module', programName: 'AAUSER', tableName: 'PP9000A', page: 'product-user-landing' },
+  { name: 'Share Module', programName: 'AASHARE', tableName: 'PP9000B', page: 'product-share-landing' },
+  { name: 'Parameters Module', programName: 'AAPARAM', tableName: 'PP9000C', page: 'product-parameters-landing' },
+  { name: 'Bank Module', programName: 'AABANK', tableName: 'PP9000D', page: 'product-bank-landing' },
+  { name: 'Cheque Truncation System', programName: 'AACTS', tableName: 'PP9005', page: 'product-cts' },
+  { name: 'Lookup Maintenance', programName: 'AALKM', tableName: 'PP9014', page: 'product-lookup' },
+]
+
+export const productUserSubmodules = [
   { name: 'User Creation', programName: 'AAUC', tableName: 'PP9001', page: 'product-user-creation' },
   { name: 'User Maintenance', programName: 'AAUM', tableName: 'PP9002', page: 'product-user-maintenance' },
   { name: 'User Password Maintenance', programName: 'AAUPM', tableName: 'PP9003', page: 'product-user-password' },
   { name: 'Designation Wise Role Maintenance', programName: 'AADRM', tableName: 'PP9004', page: 'product-designation-role' },
-  { name: 'Cheque Truncation System', programName: 'AACTS', tableName: 'PP9005', page: 'product-cts' },
+]
+
+export const productShareSubmodules = [
   { name: 'Share Parameter', programName: 'AASHP', tableName: 'PP9006', page: 'product-share-param' },
   { name: 'Share Member Master', programName: 'AASHM', tableName: 'PP9007', page: 'product-share-member' },
   { name: 'Share Application Master', programName: 'AASHA', tableName: 'PP9008', page: 'product-share-app' },
+]
+
+export const productParametersSubmodules = [
   { name: 'Cash Parameters', programName: 'AACSH', tableName: 'PP9009', page: 'product-cash-param' },
   { name: 'Product Master', programName: 'AAPRM', tableName: 'PP9010', page: 'product-product-master' },
   { name: 'Scheme Parameter', programName: 'AASCP', tableName: 'PP9011', page: 'product-scheme-param' },
+  { name: 'Exception Master', programName: 'AAEXM', tableName: 'PP9015', page: 'product-exception-master' },
+  { name: 'Balance View', programName: 'AABALV', tableName: 'PP9040', page: 'product-balance-view' },
+  { name: 'Loan Balance View', programName: 'AALBALV', tableName: 'PP9041', page: 'product-loan-balance-view' },
+]
+
+export const productBankSubmodules = [
   { name: 'Bank Master', programName: 'AABKM', tableName: 'PP9012', page: 'product-bank-master' },
   { name: 'Branch Master', programName: 'AABRM', tableName: 'PP9013', page: 'product-branch-master' },
+]
+
+export const productSubmoduleGroups = [
+  {
+    title: 'User Module',
+    submodules: productUserSubmodules,
+  },
+  {
+    title: 'Share Module',
+    submodules: productShareSubmodules,
+  },
+  {
+    title: 'Parameters Module',
+    submodules: productParametersSubmodules,
+  },
+  {
+    title: 'Bank Module',
+    submodules: productBankSubmodules,
+  },
+]
+
+export const productSeparateSubmodules = [
+  { name: 'Cheque Truncation System', programName: 'AACTS', tableName: 'PP9005', page: 'product-cts' },
   { name: 'Lookup Maintenance', programName: 'AALKM', tableName: 'PP9014', page: 'product-lookup' },
-  { name: 'Exception Master', programName: 'AAEXM', tableName: 'PP9015', page: 'product-exception-master' },
+]
+
+export const productSubmodules = [
+  ...productUserSubmodules,
+  ...productShareSubmodules,
+  ...productParametersSubmodules,
+  ...productBankSubmodules,
+  ...productSeparateSubmodules,
 ]
 
 export const productScreenAliases = [
+  { name: 'User Module', programName: 'AAUSER', tableName: 'PP9000A', page: 'product-user-landing' },
+  { name: 'Share Module', programName: 'AASHARE', tableName: 'PP9000B', page: 'product-share-landing' },
+  { name: 'Parameters Module', programName: 'AAPARAM', tableName: 'PP9000C', page: 'product-parameters-landing' },
+  { name: 'Bank Module', programName: 'AABANK', tableName: 'PP9000D', page: 'product-bank-landing' },
+  { name: 'User', programName: 'AAUSER', tableName: 'PP9000A', page: 'product-user-landing' },
+  { name: 'Share', programName: 'AASHARE', tableName: 'PP9000B', page: 'product-share-landing' },
+  { name: 'Parameters', programName: 'AAPARAM', tableName: 'PP9000C', page: 'product-parameters-landing' },
+  { name: 'Bank', programName: 'AABANK', tableName: 'PP9000D', page: 'product-bank-landing' },
   { name: 'User Creation – Basic Info', programName: 'AAUC1', tableName: 'PP9016', page: 'product-user-creation' },
   { name: 'User Creation – Transaction Limit', programName: 'AAUCTL', tableName: 'PP9017', page: 'product-user-creation-limits' },
   { name: 'User Maintenance – Basic Info', programName: 'AAUM1', tableName: 'PP9018', page: 'product-user-maintenance-basic' },
@@ -83,6 +141,7 @@ export const productScreenAliases = [
   { name: 'Scheme Parameter – Account Mapping', programName: 'AASCP2', tableName: 'PP9024', page: 'product-scheme-mapping' },
   { name: 'Scheme Parameter – Recovery', programName: 'AASCP3', tableName: 'PP9025', page: 'product-scheme-recovery' },
   { name: 'Scheme Parameter – Limit', programName: 'AASCP4', tableName: 'PP9026', page: 'product-scheme-limit' },
+  { name: 'Scheme Parameter – Int & Chrgs', programName: 'AASCP5', tableName: 'PP9042', page: 'product-scheme-int-chrgs' },
   { name: 'Bank Master – Basic Info', programName: 'AABKM1', tableName: 'PP9027', page: 'product-bank-basic' },
   { name: 'Bank Master – Address', programName: 'AABKM2', tableName: 'PP9028', page: 'product-bank-address' },
   { name: 'Bank Master – Phone / Email', programName: 'AABKM3', tableName: 'PP9029', page: 'product-bank-phone' },
@@ -99,14 +158,60 @@ export const productScreenAliases = [
   { name: 'Exception Master – Create New', programName: 'AAEXM2', tableName: 'PP9039', page: 'product-exception-create' },
 ]
 
+export const transactionMainModules = [
+  { name: 'Cash Transaction', programName: 'TXNCASH', tableName: 'TX9000A', page: 'txn-cash-landing' },
+  { name: 'Transfer Transaction', programName: 'TXNTRF', tableName: 'TX9000B', page: 'txn-transfer-landing' },
+  { name: 'Clearing', programName: 'TXNCLG', tableName: 'TX9000C', page: 'txn-clearing-landing' },
+]
+
+export const transactionCashSubmodules = [
+  { name: 'Cash Payment / Receipt', programName: 'TXNCP', tableName: 'TX9001', page: 'txn-cash-payment' },
+  { name: 'Transfer from Vault', programName: 'TXNVF', tableName: 'TX9002', page: 'txn-vault-from' },
+  { name: 'Transfer to Vault', programName: 'TXNVT', tableName: 'TX9003', page: 'txn-vault-to' },
+  { name: 'Transfer from User to User', programName: 'TXNUU', tableName: 'TX9004', page: 'txn-user-to-user' },
+  { name: 'Exchange with Customer', programName: 'TXNEX', tableName: 'TX9005', page: 'txn-exchange-customer' },
+]
+
+export const transactionTransferSubmodules = [
+  { name: 'CASA Account to CASA Account', programName: 'TXNCA', tableName: 'TX9006', page: 'txn-casa-to-casa' },
+  { name: 'Change Account Status', programName: 'TXNCS', tableName: 'TX9007', page: 'txn-change-status' },
+  { name: 'NEFT / RTGS / IMPS', programName: 'TXNNEFT', tableName: 'TX9008', page: 'txn-neft-rtgs-imps' },
+]
+
+export const transactionClearingSubmodules = [
+  { name: 'Inward Files Handling', programName: 'TXNCLG1', tableName: 'TX9009', page: 'txn-clearing-inward' },
+  { name: 'Inward Image Handling', programName: 'TXNIMG', tableName: 'TX9011', page: 'txn-clearing-image' },
+]
+
+export const transactionSubmodules = [
+  ...transactionCashSubmodules,
+  ...transactionTransferSubmodules,
+  ...transactionClearingSubmodules,
+]
+
+export const transactionScreenAliases = [
+  { name: 'Clearing – Inward Files Handling', programName: 'TXNCLG1', tableName: 'TX9009', page: 'txn-clearing-inward' },
+]
+
+export const loanSubmodules = [
+  { name: 'Account Creation', programName: 'LNACCR', tableName: 'LN1001', page: 'loan-account-creation' },
+  { name: 'Gold Loan Maintenance', programName: 'LNGOLD', tableName: 'LN2001', page: 'loan-gold-maintenance' },
+  { name: 'Deposit Loan Account Creation', programName: 'LNDEP', tableName: 'LN3001', page: 'loan-deposit-creation' },
+]
+
 export const allSubmodules = [
   ...customerSubmodules,
   ...depositSubmodules,
   ...standingInstructionSubmodules,
   ...chequeBookSubmodules,
   ...depositScreenAliases,
+  ...productMainModules,
   ...productSubmodules,
   ...productScreenAliases,
+  ...transactionMainModules,
+  ...transactionSubmodules,
+  ...transactionScreenAliases,
+  ...loanSubmodules,
 ]
 
 export const customerNavigationGroups = [

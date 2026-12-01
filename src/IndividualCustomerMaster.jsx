@@ -71,19 +71,19 @@ const basicFields = [
 ]
 
 const basicRows = [
-  ['customerNo', 'homeBranch', 'groupCustomerNo'],
+  ['customerNo', 'homeBranch', null, 'groupCustomerNo'],
   ['kycName', 'basicActions', 'pan'],
-  ['aliasName', null, 'aadhaar'],
-  ['dateOfBirth', 'age', 'placeOfBirth'],
-  ['fatherName', 'motherName', 'gender'],
-  ['customerType', 'maritalStatus', 'physicalStatus'],
-  ['religion', 'scCategory', 'caste'],
-  ['passportNo', 'passportIssueDate', 'passportExpiryDate'],
-  ['seniorCitizen', 'staffIndicator', 'employeeId'],
-  ['spouseName', 'minorIndicator', 'minorTurnedMajorOn'],
-  ['noOfChildren', 'dependents', 'resident'],
-  ['residentialStatus', 'customerStatus', 'nationality'],
-  ['educationQualification', 'tdsFlag', 'form121SubmissionDate'],
+  ['aliasName', 'aadhaar'],
+  ['dateOfBirth', 'age', 'placeOfBirth', 'gender'],
+  ['fatherName', null, 'maritalStatus'],
+  ['motherName', null, 'seniorCitizen'],
+  ['customerType', 'physicalStatus', 'religion', 'caste'],
+  ['scCategory', 'passportNo', 'passportIssueDate', 'passportExpiryDate'],
+  ['spouseName', null, 'minorIndicator'],
+  ['noOfChildren', 'dependents', null, 'minorTurnedMajorOn'],
+  ['staffIndicator', 'employeeId', 'resident', 'residentialStatus'],
+  ['customerStatus', 'nationality', null, 'educationQualification'],
+  ['tdsFlag', null, null, 'form121SubmissionDate'],
 ]
 
 const kycFields = [
@@ -168,13 +168,13 @@ const createFacilityRows = () => []
 
 export function BankingHeader({
   pageTitle,
-  searchValue,
+  searchValue = '',
   searchMessage,
   onSearchChange,
   onSearch,
   onNavigateHome,
 }) {
-  const searchTerm = searchValue.trim().toLowerCase()
+  const searchTerm = (searchValue || '').trim().toLowerCase()
   const matchingModuleOptions = useMemo(() => {
     if (!searchTerm) return []
 
@@ -184,6 +184,12 @@ export function BankingHeader({
       { label: 'Product & Parameters', searchText: 'product & parameters product and parameters product parameters' },
       { label: 'Standing Instructions Module', searchText: 'standing instruction standing instructions module si' },
       { label: 'Cheque Book Module', searchText: 'cheque book module cheque' },
+      { label: 'User Module', searchText: 'user module user' },
+      { label: 'Share Module', searchText: 'share module share' },
+      { label: 'Parameters Module', searchText: 'parameters module parameters' },
+      { label: 'Bank Module', searchText: 'bank module bank' },
+      { label: 'Transaction Module', searchText: 'transaction module transaction' },
+      { label: 'Loan Module', searchText: 'loan module loan' },
     ]
 
     const matchingModules = moduleSearchOptions.filter(

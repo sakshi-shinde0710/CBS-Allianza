@@ -3,13 +3,15 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 0 16px 14px;
+  padding: 104px 16px 14px;
   box-sizing: border-box;
 }
 
 .remaining-page .bank-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 16px;
+  right: 16px;
   z-index: 1000;
   background: #fff;
   flex: 0 0 auto;
@@ -32,8 +34,9 @@
 
 .remaining-page.compact-tabs .tab-button {
   flex: 0 0 auto;
-  min-width: 112px;
-  padding-inline: 16px;
+  min-height: 27px;
+  padding: 4px 12px;
+  font-size: 11.5px;
 }
 
 .remaining-work-area {
@@ -391,5 +394,65 @@
   .remaining-page .remaining-document-table th:last-child,
   .remaining-page .remaining-document-table td:last-child {
     width: 12%;
+  }
+}
+
+/* ==========================================================================
+   EXACT PPT-MEASURED FIELD WIDTHS (CIF_Details.pptx Slides 10-15, 1in = 96px)
+   ========================================================================== */
+@media (min-width: 901px) {
+  .remaining-page .field > input,
+  .remaining-page .field > select {
+    max-width: 128px; /* 1.33in standard */
+  }
+
+  .remaining-page .field > .input-action-group > input {
+    flex: 0 1 128px;
+    width: 128px;
+    max-width: 128px;
+  }
+
+  .remaining-page .field > input[name='customerNo'] {
+    max-width: 100px; /* 1.04in */
+  }
+
+  .remaining-page .remaining-corporate-row:nth-child(3) .field:first-child {
+    grid-column: span 2;
+  }
+
+  .remaining-page .field > input[name='corporateName'] {
+    max-width: 429px; /* 4.47in (4-part corporate name span) */
+  }
+
+  .remaining-page .field > input[name='aliasName'] {
+    max-width: 412px; /* 4.29in */
+  }
+
+  .remaining-page .remaining-corporate-context .field:first-child input {
+    max-width: 398px; /* 4.15in Entity Name */
+  }
+
+  /* Address & Phone/Email sub-tabs */
+  .remaining-page .remaining-address-fields .field > input[name='flatHouseNo'],
+  .remaining-page .remaining-address-fields .field > input[name='roadStreetName'],
+  .remaining-page .remaining-address-fields .field > input[name='landmark'] {
+    max-width: 453px; /* 4.72in */
+  }
+
+  .remaining-page .remaining-address-fields .field > input[name='town'],
+  .remaining-page .remaining-address-fields .field > input[name='city'],
+  .remaining-page .remaining-address-fields .field > input[name='state'] {
+    max-width: 198px; /* 2.06in */
+  }
+
+  .remaining-page .remaining-address-fields .field > input[name='pinCode'],
+  .remaining-page .remaining-address-fields .field > select[name='country'] {
+    max-width: 132px; /* 1.37in */
+  }
+
+  .remaining-page .phone-mail-grid .field > input[name='registeredMobile'],
+  .remaining-page .phone-mail-grid .field > input[name='alternateMobile'],
+  .remaining-page .phone-mail-grid .field > input[name='personalMailId'] {
+    max-width: 172px; /* 1.79in */
   }
 }

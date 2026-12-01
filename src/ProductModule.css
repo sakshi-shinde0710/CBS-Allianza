@@ -8,7 +8,7 @@
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 0 16px 14px;
+  padding: 104px 16px 14px;
   background: #ffffff;
   color: #202020;
   font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
@@ -17,8 +17,10 @@
 }
 
 .cif-app.product-page .bank-header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 16px;
+  right: 16px;
   z-index: 1000;
   background: #fff;
   flex: 0 0 auto;
@@ -29,11 +31,11 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  margin-top: 6px;
-  border: 1px solid #a6bbc9;
-  border-radius: 4px;
+  margin-top: 4px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
   background: #edf4f8;
-  box-shadow: 0 2px 6px rgba(37, 68, 91, 0.08);
+  box-shadow: none;
   overflow: visible;
 }
 
@@ -42,23 +44,20 @@
   padding: 10px 16px 14px;
   display: flex;
   flex-direction: column;
+  background: #edf4f8;
 }
 
-/* ==========================================================================
-   Top Tabs – Exact Customer / Deposit Module Design (.tab-bar & .tab-button)
-   ========================================================================== */
-/* ==========================================================================
-   Top Tabs & Sub-Tabs – Exact Customer Details Match (.tab-bar & .tab-button)
-   ========================================================================== */
 .tab-bar.product-tab-bar,
 .product-tab-bar {
   display: flex;
-  width: 100%;
-  margin-top: 9px;
+  width: fit-content;
+  max-width: 100%;
+  align-self: flex-start;
+  margin-top: 7px;
   margin-bottom: 0;
-  border: 1px solid #9aafbd;
-  border-radius: 4px;
-  background: #f3f7fa;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #eef5fa;
   overflow-x: auto;
   scrollbar-width: thin;
   box-sizing: border-box;
@@ -67,19 +66,20 @@
 .tab-bar.product-tab-bar .tab-button,
 .product-tab-bar .tab-button {
   position: relative;
-  flex: 1 0 auto;
-  min-height: 39px;
+  flex: 0 0 auto;
+  min-height: 27px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 6px 10px;
+  gap: 5px;
+  padding: 4px 12px;
   border: 0;
-  border-right: 1px solid #c5d2db;
-  background: #f3f7fa;
-  color: #242424;
-  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 12px;
+  border-right: 1px solid #bdcdd6;
+  background: #f4f9fd;
+  color: #173d66;
+  font-family: Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
   white-space: nowrap;
   cursor: pointer;
   box-sizing: border-box;
@@ -93,15 +93,15 @@
 
 .tab-bar.product-tab-bar .tab-button:hover,
 .product-tab-bar .tab-button:hover {
-  background: #e1eaf0;
+  background: #dfecf7;
 }
 
 .tab-bar.product-tab-bar .tab-button.active,
 .product-tab-bar .tab-button.active {
-  background: #e2eff7;
+  background: #cfe2f2;
   color: #173d66;
   font-weight: 700;
-  box-shadow: inset 0 -3px #315f85;
+  box-shadow: inset 0 -2px #315f85;
 }
 
 /* Form Container */
@@ -153,15 +153,15 @@
 .action-button,
 .ppt-btn {
   min-width: 66px;
-  height: 27px;
-  padding: 3px 12px;
-  border: 1px solid #a0b2bd;
+  height: 26px;
+  padding: 2px 12px;
+  border: 1px solid #8da7b7;
   border-radius: 3px;
-  background: #f7fafb;
-  color: #202020;
-  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
+  background: #f5f9fc;
+  color: #173d66;
+  font-family: Arial, sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -211,15 +211,14 @@
 }
 
 .form-footer {
-  min-height: 48px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 6px 14px;
   border-top: 1px solid #8da7b7;
   background: #ffffff;
-  border-bottom-left-radius: 4px;
-  border-bottom-right-radius: 4px;
+  border-radius: 0;
   box-sizing: border-box;
 }
 
@@ -237,12 +236,13 @@
 }
 
 .product-btn-sm {
-  padding: 3px 10px;
-  height: 26px;
+  padding: 2px 10px;
+  height: 24px;
   border: 1px solid #8da7b7;
   border-radius: 3px;
-  background: #edf4f8;
+  background: #f5f9fc;
   color: #173d66;
+  font-family: Arial, sans-serif;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
@@ -342,9 +342,10 @@
 }
 
 .product-field label {
-  color: #173d66;
-  font-size: 12px;
-  font-weight: 500;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
   text-align: right;
   line-height: 1.25;
   white-space: nowrap;
@@ -357,15 +358,16 @@
 .product-field textarea {
   width: 100%;
   min-width: 0;
-  height: 27px;
-  border: 1px solid #94a7b5;
+  height: 24px;
+  border: 1px solid #8da7b7;
   border-radius: 3px;
-  padding: 2px 8px;
-  background: #ffffff;
-  color: #202020;
-  font-family: inherit;
-  font-size: 12px;
+  padding: 2px 6px;
+  background: #f4f9fd;
+  color: #111;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
   box-sizing: border-box;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .product-field-legacy {
@@ -385,9 +387,10 @@
 .product-field input:focus,
 .product-field select:focus,
 .product-field textarea:focus {
-  outline: 1px solid #3972a0;
-  border-color: #3972a0;
-  box-shadow: 0 0 0 2px rgba(57, 114, 160, 0.12);
+  outline: 1px solid #1f4e78;
+  border-color: #1f4e78;
+  background: #dcebfa;
+  box-shadow: 0 0 0 2px rgba(49, 95, 133, 0.25);
 }
 
 /* Multi-Input and Inlined Rows */
@@ -466,11 +469,10 @@
 .centered-table-box {
   margin: 8px auto 10px;
   width: 100%;
-  border: 1px solid #bdcdd6;
-  border-radius: 4px;
+  border: 1px solid #222;
+  border-radius: 0;
   overflow: hidden;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.05);
 }
 
 .centered-table-box.w-380 {
@@ -563,27 +565,27 @@
 .product-table-wrapper {
   margin-top: 6px;
   margin-bottom: 10px;
-  border: 1px solid #bdcdd6;
-  border-radius: 4px;
+  border: 1px solid #222;
+  border-radius: 0;
   overflow-x: auto;
   background: #ffffff;
-  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.05);
 }
 
 .product-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
   text-align: left;
 }
 
 .product-table th {
   background: #e4eff5;
-  color: #173d66;
+  color: #111;
   font-weight: 700;
-  padding: 6px 8px;
-  border-bottom: 1px solid #bdcdd6;
-  border-right: 1px solid #d1dee6;
+  padding: 5px 8px;
+  border-bottom: 1px solid #222;
+  border-right: 1px solid #999;
   white-space: nowrap;
 }
 
@@ -785,4 +787,36 @@
 
 .account-mapping-grid .right-field select {
   max-width: 100px;
+}
+
+/* ==========================================================================
+   Product & Parameters Grouped Submodules Landing
+   ========================================================================== */
+.product-grouped-landing {
+  overflow-y: auto;
+}
+
+.product-module-group {
+  margin-bottom: 20px;
+}
+
+.product-module-group:last-child {
+  margin-bottom: 0;
+}
+
+.product-group-title {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #173d66;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid #d4e3ed;
+  letter-spacing: 0.25px;
+}
+
+.ppt-inline-hint {
+  font-size: 11px;
+  color: #556677;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
