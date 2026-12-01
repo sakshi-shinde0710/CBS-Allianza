@@ -1,7 +1,7 @@
-import { BackButton, BankingHeader } from './IndividualCustomerMaster.jsx'
+import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import { customerSubmodules } from './customerNavigation.js'
 
-function CustomerLanding({ onPageChange, onBack, searchValue, searchMessage, onSearchChange, onSearch }) {
+function CustomerLanding({ onPageChange, onBack, searchValue, searchMessage, onSearchChange, onSearch, onNavigateHome }) {
   return (
     <main className="cif-app remaining-page customer-landing-page">
       <BankingHeader
@@ -10,8 +10,8 @@ function CustomerLanding({ onPageChange, onBack, searchValue, searchMessage, onS
         searchMessage={searchMessage}
         onSearchChange={onSearchChange}
         onSearch={onSearch}
+        onNavigateHome={onBack || onNavigateHome}
       />
-      <BackButton onBack={onBack} />
       <section className="work-area module-landing">
         <h1>Customer Details</h1>
         <p>Select a submodule to open its page.</p>

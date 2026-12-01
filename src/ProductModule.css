@@ -1,0 +1,788 @@
+/* Product & Parameters Module Styling */
+/* Strictly aligned with Deposit Module and Customer Details */
+
+.cif-app.product-page {
+  min-height: 100vh;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 16px 14px;
+  background: #ffffff;
+  color: #202020;
+  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
+  font-size: 12.5px;
+  box-sizing: border-box;
+}
+
+.cif-app.product-page .bank-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  flex: 0 0 auto;
+}
+
+.product-work-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  border: 1px solid #a6bbc9;
+  border-radius: 4px;
+  background: #edf4f8;
+  box-shadow: 0 2px 6px rgba(37, 68, 91, 0.08);
+  overflow: visible;
+}
+
+.product-form-content {
+  flex: 1 1 auto;
+  padding: 10px 16px 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Top Tabs – Exact Customer / Deposit Module Design (.tab-bar & .tab-button)
+   ========================================================================== */
+/* ==========================================================================
+   Top Tabs & Sub-Tabs – Exact Customer Details Match (.tab-bar & .tab-button)
+   ========================================================================== */
+.tab-bar.product-tab-bar,
+.product-tab-bar {
+  display: flex;
+  width: 100%;
+  margin-top: 9px;
+  margin-bottom: 0;
+  border: 1px solid #9aafbd;
+  border-radius: 4px;
+  background: #f3f7fa;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  box-sizing: border-box;
+}
+
+.tab-bar.product-tab-bar .tab-button,
+.product-tab-bar .tab-button {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 0;
+  border-right: 1px solid #c5d2db;
+  background: #f3f7fa;
+  color: #242424;
+  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+}
+
+.tab-bar.product-tab-bar .tab-button:last-child,
+.product-tab-bar .tab-button:last-child {
+  border-right: 0;
+}
+
+.tab-bar.product-tab-bar .tab-button:hover,
+.product-tab-bar .tab-button:hover {
+  background: #e1eaf0;
+}
+
+.tab-bar.product-tab-bar .tab-button.active,
+.product-tab-bar .tab-button.active {
+  background: #e2eff7;
+  color: #173d66;
+  font-weight: 700;
+  box-shadow: inset 0 -3px #315f85;
+}
+
+/* Form Container */
+.product-form-container {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Top Primary Key & PPT Top Bar */
+.ppt-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px;
+  background: #e2ecf3;
+  border: 1px solid #a8bece;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.ppt-top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ppt-top-bar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ppt-top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ==========================================================================
+   Action Buttons – Exactly Matching Deposit & Customer Modules
+   ========================================================================== */
+.action-button,
+.ppt-btn {
+  min-width: 66px;
+  height: 27px;
+  padding: 3px 12px;
+  border: 1px solid #a0b2bd;
+  border-radius: 3px;
+  background: #f7fafb;
+  color: #202020;
+  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.15s ease;
+}
+
+.action-button:hover:not(:disabled),
+.ppt-btn:hover {
+  background: #e7f0f2;
+}
+
+.action-button.primary,
+.ppt-btn-submit {
+  border-color: #315f85;
+  background: #315f85;
+  color: #ffffff;
+}
+
+.action-button.primary:hover:not(:disabled),
+.ppt-btn-submit:hover {
+  background: #234e70;
+}
+
+.action-button.secondary,
+.ppt-btn-cancel,
+.ppt-btn-ok {
+  border: 1px solid #a0b2bd;
+  background: #f4f4f4;
+  color: #202020;
+}
+
+.action-button.secondary:hover:not(:disabled),
+.ppt-btn-cancel:hover,
+.ppt-btn-ok:hover {
+  background: #e2eaf0;
+}
+
+.deposit-screen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px 0 0;
+}
+
+.form-footer {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-top: 1px solid #8da7b7;
+  background: #ffffff;
+  border-bottom-left-radius: 4px;
+  border-bottom-right-radius: 4px;
+  box-sizing: border-box;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ppt-btn-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.product-btn-sm {
+  padding: 3px 10px;
+  height: 26px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #edf4f8;
+  color: #173d66;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.product-btn-sm:hover {
+  background: #dceaf2;
+  border-color: #6d8eab;
+}
+
+/* ==========================================================================
+   Grids & Field Alignment – Preserving Full PPT Structure
+   ========================================================================== */
+.user-creation-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 1.2fr) minmax(260px, 1fr) minmax(300px, 1.2fr);
+  column-gap: 16px;
+  row-gap: 5px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.user-creation-grid .product-field {
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+
+.product-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 14px;
+  row-gap: 5px;
+  margin-bottom: 5px;
+}
+
+.product-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 16px;
+  row-gap: 5px;
+  margin-bottom: 5px;
+}
+
+.product-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+  row-gap: 5px;
+  margin-bottom: 5px;
+}
+
+.product-grid-1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 5px;
+  margin-bottom: 5px;
+}
+
+/* Field Layout */
+.product-field {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  min-height: 27px;
+}
+
+.product-grid-4 .product-field {
+  grid-template-columns: 125px minmax(0, 1fr);
+}
+
+.product-grid-3 .product-field {
+  grid-template-columns: 130px minmax(0, 1fr);
+}
+
+.product-grid-2 .product-field {
+  grid-template-columns: 145px minmax(0, 1fr);
+}
+
+.product-grid-1 .product-field {
+  grid-template-columns: 145px minmax(0, 1fr);
+}
+
+.product-field.wide-label {
+  grid-template-columns: 180px minmax(0, 1fr);
+}
+
+.product-field.short-label {
+  grid-template-columns: 105px minmax(0, 1fr);
+}
+
+.product-field.compact-field {
+  grid-template-columns: 90px minmax(0, 1fr);
+}
+
+.product-field label {
+  color: #173d66;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: right;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.product-field input,
+.product-field select,
+.product-field textarea {
+  width: 100%;
+  min-width: 0;
+  height: 27px;
+  border: 1px solid #94a7b5;
+  border-radius: 3px;
+  padding: 2px 8px;
+  background: #ffffff;
+  color: #202020;
+  font-family: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.product-field-legacy {
+  height: 28px !important;
+}
+
+.product-field select {
+  cursor: pointer;
+}
+
+.product-field textarea {
+  height: 54px;
+  resize: vertical;
+  padding: 3px 8px;
+}
+
+.product-field input:focus,
+.product-field select:focus,
+.product-field textarea:focus {
+  outline: 1px solid #3972a0;
+  border-color: #3972a0;
+  box-shadow: 0 0 0 2px rgba(57, 114, 160, 0.12);
+}
+
+/* Multi-Input and Inlined Rows */
+.multi-input-row {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.multi-input-row input,
+.multi-input-row select {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 27px;
+  border: 1px solid #94a7b5;
+  border-radius: 3px;
+  padding: 2px 8px;
+  background: #ffffff;
+  color: #202020;
+  font-family: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.multi-input-row .input-code-sm {
+  flex: 0 0 54px;
+  max-width: 54px;
+}
+
+.multi-input-row .input-code-md {
+  flex: 0 0 88px;
+  max-width: 88px;
+}
+
+.multi-input-row .input-code-lg {
+  flex: 0 0 130px;
+  max-width: 130px;
+}
+
+.multi-input-row .prefix-select {
+  flex: 0 0 72px;
+  width: 72px;
+}
+
+.suffix-unit {
+  font-size: 11px;
+  color: #555555;
+  margin-left: 3px;
+  margin-right: 3px;
+  white-space: nowrap;
+}
+
+.inline-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #282828;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inline-checkbox-label input[type="checkbox"],
+.inline-checkbox-label input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #315f85;
+}
+
+/* Centered Form Containers and Cards */
+.centered-table-box {
+  margin: 8px auto 10px;
+  width: 100%;
+  border: 1px solid #bdcdd6;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.05);
+}
+
+.centered-table-box.w-380 {
+  max-width: 440px;
+}
+
+.centered-table-box.w-540 {
+  max-width: 580px;
+}
+
+.centered-table-box.w-640 {
+  max-width: 680px;
+}
+
+.centered-table-box.w-750 {
+  max-width: 780px;
+}
+
+/* User Password Maintenance 2-Column Layout (Slide 7) */
+.password-maint-layout {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) minmax(320px, 480px);
+  gap: 28px;
+  align-items: start;
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+
+.password-policy-card {
+  padding: 12px 18px;
+  border: 1px solid #b2c5d3;
+  border-radius: 5px;
+  background: #fbfdff;
+  box-shadow: 0 1px 4px rgba(37, 68, 91, 0.08);
+}
+
+.password-policy-card h3 {
+  margin: 0 0 8px;
+  color: #173d66;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid #e1ebf0;
+  padding-bottom: 4px;
+}
+
+.password-policy-card ul {
+  margin: 0;
+  padding-left: 20px;
+  color: #3b4d58;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.password-policy-card ul li {
+  margin-bottom: 3px;
+}
+
+/* Permissions Box (Slide 8) */
+.permissions-bordered-box {
+  max-width: 660px;
+  margin: 16px auto 12px;
+  padding: 16px 24px;
+  border: 1px solid #99b4d1;
+  border-radius: 6px;
+  background: #fbfdff;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.06);
+}
+
+.permission-checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a365d;
+  cursor: pointer;
+}
+
+.permission-checkbox-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #315f85;
+}
+
+/* Table Styles */
+.product-table-wrapper {
+  margin-top: 6px;
+  margin-bottom: 10px;
+  border: 1px solid #bdcdd6;
+  border-radius: 4px;
+  overflow-x: auto;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(37, 68, 91, 0.05);
+}
+
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  text-align: left;
+}
+
+.product-table th {
+  background: #e4eff5;
+  color: #173d66;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-bottom: 1px solid #bdcdd6;
+  border-right: 1px solid #d1dee6;
+  white-space: nowrap;
+}
+
+.product-table th:last-child {
+  border-right: none;
+}
+
+.product-table td {
+  padding: 5px 7px;
+  border-bottom: 1px solid #e1ebf0;
+  border-right: 1px solid #eef3f6;
+  color: #202020;
+  vertical-align: middle;
+}
+
+.product-table td:last-child {
+  border-right: none;
+}
+
+.product-table tr:last-child td {
+  border-bottom: none;
+}
+
+.product-table tr:nth-child(even) td {
+  background: #fafcfe;
+}
+
+.product-table tr:hover td {
+  background: #f0f6fa;
+}
+
+.product-table input,
+.product-table select {
+  width: 100%;
+  height: 25px;
+  padding: 2px 6px;
+  border: 1px solid #94a7b5;
+  border-radius: 2px;
+  font-size: 11.5px;
+  box-sizing: border-box;
+}
+
+.product-table input:focus,
+.product-table select:focus {
+  outline: 1px solid #3972a0;
+  border-color: #3972a0;
+}
+
+/* Number Generation Concept (Slide 24) */
+.numgen-container {
+  margin-top: 6px;
+  border: 1px solid #bdcdd6;
+  border-radius: 4px;
+  overflow-x: auto;
+  background: #ffffff;
+}
+
+.numgen-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.numgen-table th {
+  background: #e4eff5;
+  color: #173d66;
+  font-weight: 700;
+  padding: 6px 8px;
+  border: 1px solid #bdcdd6;
+  text-align: center;
+}
+
+.numgen-table td {
+  padding: 4px 6px;
+  border: 1px solid #e1ebf0;
+  color: #2b2b2b;
+}
+
+.numgen-table td.label-col {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.numgen-table input {
+  height: 24px;
+  padding: 1px 6px;
+  border: 1px solid #a4b7c3;
+  border-radius: 2px;
+  font-size: 11.5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Exception Master Create (Slide 28) */
+.exception-create-box {
+  border: 1px solid #b8ccd8;
+  border-radius: 6px;
+  padding: 14px 20px;
+  max-width: 720px;
+  margin: 10px auto;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(37, 68, 91, 0.06);
+}
+
+/* Responsive queries */
+@media (max-width: 1100px) {
+  .product-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .product-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .password-maint-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .product-grid-4,
+  .product-grid-3,
+  .product-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-field {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .ppt-top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Spacing for pages without tabs: moves form slightly downward */
+.form-content-spaced-top {
+  margin-top: 14px;
+}
+
+/* Action Delete / Trash Icon Button */
+.table-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid #c5d5e2;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #b03a2e;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.table-icon-btn:hover {
+  background: #fdeeed;
+  border-color: #e74c3c;
+  color: #922b21;
+}
+
+.table-icon-btn svg {
+  display: block;
+}
+
+/* Product Master Form: prevent overly stretched fields */
+.product-master-form .product-field input,
+.product-master-form .product-field select {
+  max-width: 260px;
+}
+
+/* Scheme Parameter Account Mapping 2-column layout */
+.account-mapping-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  column-gap: 24px;
+  row-gap: 8px;
+  margin-bottom: 8px;
+}
+
+.account-mapping-grid .left-field {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  min-height: 27px;
+}
+
+.account-mapping-grid .left-field input,
+.account-mapping-grid .left-field select {
+  max-width: 220px;
+}
+
+.account-mapping-grid .right-field {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  min-height: 27px;
+}
+
+.account-mapping-grid .right-field select {
+  max-width: 100px;
+}

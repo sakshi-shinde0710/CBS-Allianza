@@ -172,14 +172,18 @@ export function BankingHeader({
   searchMessage,
   onSearchChange,
   onSearch,
+  onNavigateHome,
 }) {
   const searchTerm = searchValue.trim().toLowerCase()
   const matchingModuleOptions = useMemo(() => {
     if (!searchTerm) return []
 
     const moduleSearchOptions = [
-      { label: 'Customer Details', searchText: 'customer details' },
-      { label: 'Deposit Module', searchText: 'deposit module' },
+      { label: 'Customer Details', searchText: 'customer details customer' },
+      { label: 'Deposit Module', searchText: 'deposit module deposit' },
+      { label: 'Product & Parameters', searchText: 'product & parameters product and parameters product parameters' },
+      { label: 'Standing Instructions Module', searchText: 'standing instruction standing instructions module si' },
+      { label: 'Cheque Book Module', searchText: 'cheque book module cheque' },
     ]
 
     const matchingModules = moduleSearchOptions.filter(
@@ -217,7 +221,12 @@ export function BankingHeader({
   return (
     <header className="bank-header">
       <div className="bank-topline">
-        <div className="bank-brand">
+        <div
+          className="bank-brand"
+          onClick={onNavigateHome}
+          style={{ cursor: onNavigateHome ? 'pointer' : 'default' }}
+          title={onNavigateHome ? 'Return to Home / Dashboard' : undefined}
+        >
           <div className="allianza-logo" aria-label="Allianza logo">
             <svg viewBox="0 0 42 42" role="img" aria-hidden="true">
               <path d="M21 3 39 36H3L21 3Z" fill="none" stroke="currentColor" strokeWidth="2.3" />
@@ -234,7 +243,14 @@ export function BankingHeader({
         <div className="bank-meta user-meta"><span>User</span><strong><span className="user-icon" aria-hidden="true">●</span> Current User</strong></div>
       </div>
       <div className="bank-titleline">
-        <strong className="product-name">NexCore</strong>
+        <strong
+          className="product-name"
+          onClick={onNavigateHome}
+          style={{ cursor: onNavigateHome ? 'pointer' : 'default' }}
+          title={onNavigateHome ? 'Return to Home / Dashboard' : undefined}
+        >
+          NexCore
+        </strong>
         <strong className="screen-title">{pageTitle}</strong>
         <form className="header-search" onSubmit={(event) => {
           event.preventDefault()
@@ -285,12 +301,8 @@ export function BankingHeader({
   )
 }
 
-export function BackButton({ onBack }) {
-  return (
-    <button className="action-button secondary navigation-back" type="button" onClick={onBack}>
-      Back
-    </button>
-  )
+export function BackButton() {
+  return null
 }
 
 function FormField({ field, value, error, onChange, onBlur, onAction, idPrefix = '', compact = false, reserveError = false }) {
@@ -1012,7 +1024,6 @@ export default function IndividualCustomerMaster({
         onSearchChange={onSearchChange}
         onSearch={onSearch}
       />
-      <BackButton onBack={onBack} />
       <nav className="tab-bar customer-page-tabs" aria-label="Individual Customer Master pages">
         {tabs.map((tab, index) => (
           <button

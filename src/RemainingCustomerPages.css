@@ -1,21 +1,27 @@
 .cif-app.remaining-page {
-  height: 100vh;
-  height: 100dvh;
-  min-height: 0;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 8px 14px 10px;
+  padding: 0 16px 14px;
+  box-sizing: border-box;
 }
 
-.remaining-page .bank-header,
+.remaining-page .bank-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  flex: 0 0 auto;
+}
+
 .remaining-page .tab-bar,
 .remaining-page .form-footer {
   flex: 0 0 auto;
 }
 
 .cif-app.remaining-page.customer-details-page {
-  padding-bottom: 70px;
+  padding-bottom: 14px;
 }
 
 .remaining-page.compact-tabs .tab-bar {
