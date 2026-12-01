@@ -1,7 +1,7 @@
 export const customerSubmodules = [
   { name: 'Individual Customer Master', programName: 'AAIC', tableName: 'CD9001', page: 'customer-individual-basic' },
   { name: 'Corporate Customer Master', programName: 'AACC', tableName: 'CD9002', page: 'corporate-basic' },
-  { name: 'CKYC Master', programName: 'AACKY', tableName: 'CD9003', page: 'kyc-basic' },
+  { name: 'KYC Master', programName: 'AACKY', tableName: 'CD9003', page: 'kyc-basic' },
   { name: 'Re-KYC Master', programName: 'AARKY', tableName: 'CD9004', page: 'kyc-basic' },
   { name: 'TDS Updation', programName: 'AATDS', tableName: 'CD9005', page: 'tds-updation' },
   { name: 'Signature / Photo Master', programName: 'AASP', tableName: 'CD9006', page: 'tds-documents' },
@@ -58,6 +58,7 @@ export const productMainModules = [
   { name: 'Share Module', programName: 'AASHARE', tableName: 'PP9000B', page: 'product-share-landing' },
   { name: 'Parameters Module', programName: 'AAPARAM', tableName: 'PP9000C', page: 'product-parameters-landing' },
   { name: 'Bank Module', programName: 'AABANK', tableName: 'PP9000D', page: 'product-bank-landing' },
+  { name: 'Locker Module', programName: 'AALOCK', tableName: 'PP9000E', page: 'product-locker-landing' },
   { name: 'Cheque Truncation System', programName: 'AACTS', tableName: 'PP9005', page: 'product-cts' },
   { name: 'Lookup Maintenance', programName: 'AALKM', tableName: 'PP9014', page: 'product-lookup' },
 ]
@@ -71,6 +72,7 @@ export const productUserSubmodules = [
 
 export const productShareSubmodules = [
   { name: 'Share Parameter', programName: 'AASHP', tableName: 'PP9006', page: 'product-share-param' },
+  { name: 'Dividend Calculation', programName: 'AADIV', tableName: 'PP9043', page: 'product-share-dividend-calc' },
   { name: 'Share Member Master', programName: 'AASHM', tableName: 'PP9007', page: 'product-share-member' },
   { name: 'Share Application Master', programName: 'AASHA', tableName: 'PP9008', page: 'product-share-app' },
 ]
@@ -82,12 +84,38 @@ export const productParametersSubmodules = [
   { name: 'Exception Master', programName: 'AAEXM', tableName: 'PP9015', page: 'product-exception-master' },
   { name: 'Balance View', programName: 'AABALV', tableName: 'PP9040', page: 'product-balance-view' },
   { name: 'Loan Balance View', programName: 'AALBALV', tableName: 'PP9041', page: 'product-loan-balance-view' },
+  { name: 'Interest Application Process', programName: 'AAINTP', tableName: 'PP9044', page: 'product-param-interest-process' },
+  { name: 'Charges Application', programName: 'AACHGA', tableName: 'PP9045', page: 'product-param-charges-app' },
+  { name: 'Standing Instructions Execution', programName: 'AASIE', tableName: 'PP9046', page: 'product-param-si-execution' },
 ]
 
 export const productBankSubmodules = [
   { name: 'Bank Master', programName: 'AABKM', tableName: 'PP9012', page: 'product-bank-master' },
   { name: 'Branch Master', programName: 'AABRM', tableName: 'PP9013', page: 'product-branch-master' },
 ]
+
+export const productLockerSubmodules = [
+  { name: 'Locker Parameters', programName: 'AALKP', tableName: 'PP9047', page: 'product-locker-param' },
+  { name: 'Lock Master', programName: 'AALKM2', tableName: 'PP9048', page: 'product-locker-lock-master' },
+  { name: 'Key Mapping', programName: 'AAKEYM', tableName: 'PP9049', page: 'product-locker-key-mapping' },
+  { name: 'Locker Master', programName: 'AALCKM', tableName: 'PP9050', page: 'product-locker-master' },
+  { name: 'Locker Master Maintenance', programName: 'AALCKMN', tableName: 'PP9051', page: 'product-locker-maintenance' },
+  { name: 'Locker Waiting Register', programName: 'AALKWR', tableName: 'PP9052', page: 'product-locker-waiting' },
+]
+
+export const extendedProductPages = new Set([
+  'product-locker-landing',
+  'product-share-dividend-calc',
+  'product-param-interest-process',
+  'product-param-charges-app',
+  'product-param-si-execution',
+  'product-locker-param',
+  'product-locker-lock-master',
+  'product-locker-key-mapping',
+  'product-locker-master',
+  'product-locker-maintenance',
+  'product-locker-waiting',
+])
 
 export const productSubmoduleGroups = [
   {
@@ -118,6 +146,7 @@ export const productSubmodules = [
   ...productShareSubmodules,
   ...productParametersSubmodules,
   ...productBankSubmodules,
+  ...productLockerSubmodules,
   ...productSeparateSubmodules,
 ]
 
@@ -199,6 +228,22 @@ export const loanSubmodules = [
   { name: 'Deposit Loan Account Creation', programName: 'LNDEP', tableName: 'LN3001', page: 'loan-deposit-creation' },
 ]
 
+export const chargesSubmodules = [
+  { name: 'Charges Module', programName: 'CHGMST', tableName: 'CH0001', page: 'charges-landing' },
+  { name: 'Charge', programName: 'CHGGRP', tableName: 'CH0002', page: 'charges-charge-landing' },
+  { name: 'Tax', programName: 'TAXGRP', tableName: 'CH8000', page: 'charges-tax-landing' },
+  { name: 'Charges List', programName: 'CHGLST', tableName: 'CH0003', page: 'charges-list' },
+  { name: 'Cheque Book Issue Charges', programName: 'CHGCHQ', tableName: 'CH1001', page: 'charges-cheque-book' },
+  { name: 'Cheque Stop Payment Charges', programName: 'CHGSTP', tableName: 'CH2001', page: 'charges-cheque-stop' },
+  { name: 'NACH / ECS / Cheque Return Charges', programName: 'CHGRET', tableName: 'CH3001', page: 'charges-nach-return' },
+  { name: 'Loan Processing Charges', programName: 'CHGLN', tableName: 'CH4001', page: 'charges-loan-processing' },
+  { name: 'SMS Alert Charges', programName: 'CHGSMS', tableName: 'CH5001', page: 'charges-sms-alert' },
+  { name: 'Locker Rent Charges', programName: 'CHGLCK', tableName: 'CH6001', page: 'charges-locker-rent' },
+  { name: 'ATM Charges', programName: 'CHGATM', tableName: 'CH7001', page: 'charges-atm' },
+  { name: 'Tax Code', programName: 'CHGTXL', tableName: 'CH8001', page: 'charges-tax-list' },
+  { name: 'Tax Code Setup', programName: 'CHGTXF', tableName: 'CH8002', page: 'charges-tax-form' },
+]
+
 export const allSubmodules = [
   ...customerSubmodules,
   ...depositSubmodules,
@@ -212,6 +257,7 @@ export const allSubmodules = [
   ...transactionSubmodules,
   ...transactionScreenAliases,
   ...loanSubmodules,
+  ...chargesSubmodules,
 ]
 
 export const customerNavigationGroups = [

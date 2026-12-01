@@ -17,7 +17,9 @@ import {
   productShareSubmodules,
   productParametersSubmodules,
   productBankSubmodules,
+  extendedProductPages,
 } from './customerNavigation.js'
+import ProductModuleExtensions from './ProductModuleExtensions.jsx'
 import './ProductModule.css'
 
 export default function ProductModule({
@@ -31,7 +33,13 @@ export default function ProductModule({
   onSearch,
   onNavigateHome,
 }) {
-  const [activeTab, setActiveTab] = useState(0)
+  const [activeTab, setActiveTab] = useState(() => {
+    if (page === 'product-user-creation-limits' || page === 'product-user-maintenance-limits' || page === 'product-product-master-limit' || page === 'product-scheme-mapping' || page === 'product-bank-address') return 1
+    if (page === 'product-scheme-limit' || page === 'product-bank-phone') return 2
+    if (page === 'product-scheme-recovery' || page === 'product-bank-accounts') return 3
+    if (page === 'product-scheme-int-chrgs' || page === 'product-bank-numgen') return 4
+    return 0
+  })
   const [activeSubTab, setActiveSubTab] = useState(0)
   const [message, setMessage] = useState('')
 
@@ -467,8 +475,162 @@ export default function ProductModule({
     </div>
   )
 
-  // Submodule Landing Page (Level 1: Main Submodule Boxes - ONLY 6 boxes)
+  const [userMgmtTab, setUserMgmtTab] = useState('view')
+  const [userMgmtRows] = useState(() =>
+    Array.from({ length: 6 }, (_, idx) => ({
+      id: idx + 1,
+      empNo: '',
+      empName: '',
+      designation: '',
+      mobile: '',
+      email: '',
+      loginBranch: '',
+      userStatus: '',
+    }))
+  )
+
+  // Starting Page (Screenshot: User Management + NEXT button -> product-submodules)
   if (page === 'product-landing') {
+    const displayedRows =
+      userMgmtTab === 'pending'
+        ? userMgmtRows.filter((r) => r.userStatus.toLowerCase().includes('pending'))
+        : userMgmtRows
+    const paddedRows =
+      displayedRows.length >= 6
+        ? displayedRows
+        : [
+            ...displayedRows,
+            ...Array.from({ length: 6 - displayedRows.length }, (_, i) => ({
+              id: `empty-${i}`,
+              empNo: '',
+              empName: '',
+              designation: '',
+              mobile: '',
+              email: '',
+              loginBranch: '',
+              userStatus: '',
+            })),
+          ]
+
+    return (
+      <main className="cif-app product-page">
+        <BankingHeader pageTitle="User Management" {...headerProps} />
+        <section className="work-area product-work-area" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '520px' }}>
+          <div className="product-form-content">
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'flex-end',
+                marginTop: '18px',
+                marginBottom: '0px',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  onClick={() => setUserMgmtTab('view')}
+                  style={{
+                    minWidth: '54px',
+                    height: '29px',
+                    padding: '0 10px',
+                    border: '1px solid #8da7b7',
+                    borderBottom: 'none',
+                    background: userMgmtTab === 'view' ? '#dcebfa' : '#f4f9fd',
+                    color: '#173d66',
+                    fontWeight: userMgmtTab === 'view' ? 700 : 600,
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  View
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setUserMgmtTab('pending')}
+                  style={{
+                    minWidth: '187px',
+                    height: '29px',
+                    padding: '0 12px',
+                    border: '1px solid #8da7b7',
+                    borderLeft: 'none',
+                    borderBottom: 'none',
+                    background: userMgmtTab === 'pending' ? '#dcebfa' : '#f4f9fd',
+                    color: '#173d66',
+                    fontWeight: userMgmtTab === 'pending' ? 700 : 600,
+                    fontSize: '12px',
+                    cursor: 'pointer',
+                  }}
+                >
+                  Pending for Authorisation
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => onPageChange('product-user-creation', 'User Creation')}
+                style={{
+                  minWidth: '96px',
+                  height: '29px',
+                  padding: '0 12px',
+                  border: '1px solid #8da7b7',
+                  borderBottom: 'none',
+                  background: '#f4f9fd',
+                  color: '#173d66',
+                  fontWeight: 600,
+                  fontSize: '12px',
+                  cursor: 'pointer',
+                }}
+              >
+                Create New
+              </button>
+            </div>
+
+            <div className="product-table-wrapper" style={{ marginTop: 0 }}>
+              <table className="product-table">
+                <thead>
+                  <tr>
+                    <th>Emp No</th>
+                    <th>Employee Name</th>
+                    <th>Designation</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>Login Branch</th>
+                    <th>User Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {paddedRows.map((row) => (
+                    <tr key={row.id} style={{ height: '26px' }}>
+                      <td>{row.empNo}</td>
+                      <td>{row.empName}</td>
+                      <td>{row.designation}</td>
+                      <td>{row.mobile}</td>
+                      <td>{row.email}</td>
+                      <td>{row.loginBranch}</td>
+                      <td>{row.userStatus}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="deposit-overview-next-row" style={{ marginTop: '24px' }}>
+              <button
+                type="button"
+                className="action-button primary"
+                onClick={() => onPageChange('product-submodules', 'Product & Parameters')}
+              >
+                NEXT
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  // Submodule Landing Page (Level 1: Main Submodule Boxes)
+  if (page === 'product-submodules') {
     return (
       <main className="cif-app product-page product-landing-page">
         <BankingHeader pageTitle="Product & Parameters" {...headerProps} />
@@ -625,15 +787,15 @@ export default function ProductModule({
                     <input id="uc-empid" type="text" placeholder="Emp ID" />
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-effdate">Effective Date</label>
                     <input id="uc-effdate" type="date" />
                   </div>
 
-                  {/* Row 2: Employee Name (4 boxes) | (empty) | Date of Birth */}
-                  <div className="product-field">
+                  {/* Row 2: Employee Name (4 boxes spanning cols 1-2) | Date of Birth */}
+                  <div className="product-field" style={{ gridColumn: '1 / span 2' }}>
                     <label htmlFor="uc-empname">Employee Name</label>
-                    <div className="multi-input-row">
+                    <div className="multi-input-row uc-name-row">
                       <select id="uc-empname" className="prefix-select" defaultValue="Shri">
                         <option>Shri</option>
                         <option>Smt</option>
@@ -645,8 +807,7 @@ export default function ProductModule({
                       <input type="text" placeholder="Last Name" />
                     </div>
                   </div>
-                  <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-dob">Date of Birth</label>
                     <input id="uc-dob" type="date" />
                   </div>
@@ -654,13 +815,10 @@ export default function ProductModule({
                   {/* Row 3: Mobile Number | (empty) | Employee Email ID */}
                   <div className="product-field">
                     <label htmlFor="uc-mobile">Mobile Number</label>
-                    <div className="multi-input-row">
-                      <input type="text" defaultValue="+91" className="input-code-sm" />
-                      <input id="uc-mobile" type="text" placeholder="Mobile Number" />
-                    </div>
+                    <input id="uc-mobile" type="text" placeholder="Mobile Number" />
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-email">Employee Email ID</label>
                     <input id="uc-email" type="email" placeholder="official@bank.com" />
                   </div>
@@ -671,7 +829,7 @@ export default function ProductModule({
                     <input id="uc-username" type="text" placeholder="Username" />
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-displayname">Display Name</label>
                     <input id="uc-displayname" type="text" placeholder="Display Name" />
                   </div>
@@ -689,7 +847,7 @@ export default function ProductModule({
                     </select>
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-ctsrole">CTS Role</label>
                     <div className="multi-input-row">
                       <select id="uc-ctsrole" defaultValue="Maker">
@@ -711,12 +869,15 @@ export default function ProductModule({
                     </select>
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-multibranch">Multi Branch Access</label>
-                    <select id="uc-multibranch" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-multibranch" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
 
                   {/* Row 7: User Role | (empty) | No of Bad Login */}
@@ -733,7 +894,7 @@ export default function ProductModule({
                     </div>
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-badlogin">No of Bad Login</label>
                     <input id="uc-badlogin" type="number" defaultValue="3" min="1" max="10" />
                   </div>
@@ -748,21 +909,27 @@ export default function ProductModule({
                     </select>
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-hnwaccess">HNW Account Access</label>
-                    <select id="uc-hnwaccess" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-hnwaccess" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
 
                   {/* Row 9: Cashier | Cash Account (3 boxes) | Status */}
                   <div className="product-field">
                     <label htmlFor="uc-cashier">Cashier</label>
-                    <select id="uc-cashier" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-cashier" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
                   <div className="product-field">
                     <label htmlFor="uc-cashacc">Cash Account</label>
@@ -772,7 +939,7 @@ export default function ProductModule({
                       <input type="text" placeholder="Account" className="input-code-md" />
                     </div>
                   </div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-status">Status</label>
                     <select id="uc-status" defaultValue="Active">
                       <option>Active</option>
@@ -787,7 +954,7 @@ export default function ProductModule({
                     <input id="uc-inopdate" type="date" />
                   </div>
                   <div></div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-opfrom">Operative from</label>
                     <input id="uc-opfrom" type="date" />
                   </div>
@@ -801,21 +968,27 @@ export default function ProductModule({
                     <label htmlFor="uc-logto">Login Time to</label>
                     <input id="uc-logto" type="time" defaultValue="18:30" />
                   </div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-holidaylogin">Logon on Holidays</label>
-                    <select id="uc-holidaylogin" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-holidaylogin" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
 
                   {/* Row 12: 2-F-Authentication | Authentication Type | Allow back dated entry */}
                   <div className="product-field">
                     <label htmlFor="uc-2fa">2-F-Authentication</label>
-                    <select id="uc-2fa" defaultValue="Yes">
-                      <option>Yes</option>
-                      <option>No</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-2fa" defaultValue="Yes">
+                        <option>Yes</option>
+                        <option>No</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
                   <div className="product-field">
                     <label htmlFor="uc-authtype">Authentication Type</label>
@@ -826,12 +999,15 @@ export default function ProductModule({
                       <option>Biometric</option>
                     </select>
                   </div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-backdate">Allow back dated entry</label>
-                    <select id="uc-backdate" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-backdate" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
 
                   {/* Row 13: Customer ID | Staff Restrictions | Checker Access to Creation */}
@@ -841,17 +1017,23 @@ export default function ProductModule({
                   </div>
                   <div className="product-field">
                     <label htmlFor="uc-staffrest">Staff Restrictions</label>
-                    <select id="uc-staffrest" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-staffrest" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
-                  <div className="product-field">
+                  <div className="product-field uc-right">
                     <label htmlFor="uc-checkeraccess">Checker Access to Creation</label>
-                    <select id="uc-checkeraccess" defaultValue="No">
-                      <option>No</option>
-                      <option>Yes</option>
-                    </select>
+                    <div className="multi-input-row">
+                      <select id="uc-checkeraccess" defaultValue="No">
+                        <option>No</option>
+                        <option>Yes</option>
+                      </select>
+                      <span className="ppt-inline-hint">Yes/No</span>
+                    </div>
                   </div>
                 </div>
 
@@ -1416,44 +1598,92 @@ export default function ProductModule({
                 </div>
               </div>
 
-              {/* Row 4: Dividend % | Partial Surrender Allowed */}
+              {/* Row 4: Dividend Payable | Dividend % */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field">
-                  <label htmlFor="sp-div">Dividend %</label>
-                  <input id="sp-div" type="number" step="0.01" placeholder="Dividend %" style={{ maxWidth: '175px' }} />
+                  <label htmlFor="sp-divpay">Dividend Payable</label>
+                  <div className="multi-input-row">
+                    <input id="sp-divpay" type="text" style={{ width: '139px' }} />
+                    <select aria-label="Dividend Payable Yes or No" defaultValue="Yes" style={{ width: '64px' }}>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="product-field">
-                  <label htmlFor="sp-partial">Partial Surrender Allowed</label>
-                  <select id="sp-partial" defaultValue="No" style={{ maxWidth: '175px' }}>
-                    <option>No</option>
-                    <option>Yes</option>
-                  </select>
+                  <label htmlFor="sp-div">Dividend %</label>
+                  <input id="sp-div" type="number" step="0.01" placeholder="Dividend %" style={{ width: '139px' }} />
                 </div>
               </div>
 
-              {/* Row 5: Lock in Period | Face Value */}
+              {/* Row 5: Lock in Period | Partial Surrender Allowed */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field">
                   <label htmlFor="sp-lockin">Lock in Period</label>
                   <div className="multi-input-row">
-                    <input id="sp-lockin" type="number" placeholder="Period" style={{ maxWidth: '175px' }} />
+                    <input id="sp-lockin" type="number" placeholder="Period" style={{ width: '139px' }} />
                     <span className="suffix-unit">mths</span>
                   </div>
                 </div>
                 <div className="product-field">
-                  <label htmlFor="sp-faceval">Face Value</label>
-                  <input id="sp-faceval" type="number" placeholder="Face Value" style={{ maxWidth: '175px' }} />
+                  <label htmlFor="sp-partial">Partial Surrender Allowed</label>
+                  <div className="multi-input-row">
+                    <input id="sp-partial-val" type="text" style={{ width: '139px' }} />
+                    <select id="sp-partial" defaultValue="No" style={{ width: '64px' }}>
+                      <option>No</option>
+                      <option>Yes</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              {/* Row 6: Allow Account */}
+              {/* Row 6: Min period dividend payable | Face Value */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field">
+                  <label htmlFor="sp-mindiv">Min period dividend payable</label>
+                  <div className="multi-input-row">
+                    <input id="sp-mindiv" type="text" style={{ width: '139px' }} />
+                    <select aria-label="Min period dividend payable Yes or No" defaultValue="Yes" style={{ width: '64px' }}>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="product-field">
+                  <label htmlFor="sp-faceval">Face Value</label>
+                  <input id="sp-faceval" type="number" placeholder="Face Value" style={{ width: '139px' }} />
+                </div>
+              </div>
+
+              {/* Row 7: Share Application A/c ID | Last Dividend Applied upto */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field">
+                  <label htmlFor="sp-appac">Share Application A/c ID</label>
+                  <input id="sp-appac" type="text" style={{ width: '139px' }} />
+                </div>
+                <div className="product-field">
+                  <label htmlFor="sp-lastdiv">Last Dividend Applied upto</label>
+                  <input id="sp-lastdiv" type="date" style={{ width: '139px' }} />
+                </div>
+              </div>
+
+              {/* Row 8: Share Capital A/c ID | Application Fees */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field">
+                  <label htmlFor="sp-capac">Share Capital A/c ID</label>
+                  <input id="sp-capac" type="text" style={{ width: '139px' }} />
+                </div>
+                <div className="product-field">
+                  <label htmlFor="sp-appfee">Application Fees</label>
+                  <input id="sp-appfee" type="number" style={{ width: '139px' }} />
+                </div>
+              </div>
+
+              {/* Row 9: Application Fees A/c ID */}
               <div className="product-grid-2" style={{ marginBottom: '10px' }}>
                 <div className="product-field">
-                  <label htmlFor="sp-allowacc">Allow Account</label>
-                  <select id="sp-allowacc" defaultValue="Yes" style={{ maxWidth: '175px' }}>
-                    <option>Yes</option>
-                    <option>No</option>
-                  </select>
+                  <label htmlFor="sp-appfeeac">Application Fees A/c ID</label>
+                  <input id="sp-appfeeac" type="text" style={{ width: '139px' }} />
                 </div>
                 <div></div>
               </div>
@@ -1535,21 +1765,21 @@ export default function ProductModule({
                 </div>
               </div>
 
-              {/* Row 4: Date of Birth | Age | Branch */}
+              {/* Row 4: Date of Birth | Age | Customer Branch */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <div className="product-field" style={{ gridTemplateColumns: '140px 175px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px 142px' }}>
                     <label htmlFor="sm-dob">Date of Birth</label>
                     <input id="sm-dob" type="date" />
                   </div>
-                  <div className="product-field" style={{ gridTemplateColumns: '38px 72px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '38px 60px' }}>
                     <label htmlFor="sm-age">Age</label>
                     <input id="sm-age" type="number" placeholder="Age" />
                   </div>
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
-                  <label htmlFor="sm-branch">Branch</label>
-                  <select id="sm-branch" defaultValue="001" style={{ maxWidth: '175px' }}>
+                  <label htmlFor="sm-cbranch">Customer Branch</label>
+                  <select id="sm-cbranch" defaultValue="001" style={{ maxWidth: '142px' }}>
                     <option value="001">001 - Head Office</option>
                     <option value="002">002 - City Branch</option>
                   </select>
@@ -1560,31 +1790,47 @@ export default function ProductModule({
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sm-pan">PAN No</label>
-                  <input id="sm-pan" type="text" placeholder="PAN Number" maxLength="10" style={{ maxWidth: '175px' }} />
+                  <input id="sm-pan" type="text" placeholder="PAN Number" maxLength="10" style={{ maxWidth: '142px' }} />
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sm-aadhar">Aadhar No</label>
-                  <input id="sm-aadhar" type="text" placeholder="Aadhar Number" maxLength="12" style={{ maxWidth: '175px' }} />
+                  <input id="sm-aadhar" type="text" placeholder="Aadhar Number" maxLength="12" style={{ maxWidth: '142px' }} />
                 </div>
               </div>
 
-              {/* Row 6: Purpose | Shares Amount */}
+              {/* Row 6: Purpose | Membership Date */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sm-purpose">Purpose</label>
-                  <input id="sm-purpose" type="text" placeholder="Purpose" style={{ maxWidth: '175px' }} />
+                  <input id="sm-purpose" type="text" placeholder="Purpose" style={{ maxWidth: '142px' }} />
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
-                  <label htmlFor="sm-shramt">Shares Amount</label>
-                  <input id="sm-shramt" type="number" placeholder="Shares Amount" style={{ maxWidth: '175px' }} />
+                  <label htmlFor="sm-memdate">Membership Date</label>
+                  <input id="sm-memdate" type="date" style={{ maxWidth: '142px' }} />
                 </div>
               </div>
 
-              {/* Row 7: Mailing Address */}
-              <div className="product-grid-1" style={{ marginBottom: '12px' }}>
+              {/* Row 7: Mailing Address | No of Shares */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sm-address">Mailing Address</label>
-                  <input id="sm-address" type="text" placeholder="Mailing Address" style={{ maxWidth: '280px' }} />
+                  <input id="sm-address" type="text" placeholder="Mailing Address" style={{ maxWidth: '142px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sm-noshares">No of Shares</label>
+                  <input id="sm-noshares" type="number" placeholder="No of Shares" style={{ maxWidth: '142px' }} />
+                </div>
+              </div>
+
+              {/* Row 8: Last Div. Paid on | Shares Amount */}
+              <div className="product-grid-2" style={{ marginBottom: '12px' }}>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sm-lastdiv">Last Div. Paid on</label>
+                  <input id="sm-lastdiv" type="date" style={{ maxWidth: '142px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sm-shramt">Shares Amount</label>
+                  <input id="sm-shramt" type="number" placeholder="Shares Amount" style={{ maxWidth: '142px' }} />
                 </div>
               </div>
 
@@ -1692,34 +1938,40 @@ export default function ProductModule({
                 </div>
               </div>
 
-              {/* Row 2: Application Type */}
+              {/* Row 2: Application Type | Branch */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-apptype">Application Type</label>
-                  <select id="sa-apptype" defaultValue="New Share Application" style={{ maxWidth: '175px' }}>
+                  <select id="sa-apptype" defaultValue="New Share Application" style={{ maxWidth: '144px' }}>
                     <option>New Share Application</option>
                     <option>Additional Shares</option>
                     <option>Transfer of Shares</option>
                   </select>
                 </div>
-                <div></div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-branch">Branch</label>
+                  <select id="sa-branch" defaultValue="001" style={{ maxWidth: '142px' }}>
+                    <option value="001">001 - Head Office</option>
+                    <option value="002">002 - City Branch</option>
+                  </select>
+                </div>
               </div>
 
               {/* Row 3: Customer No | Membership No | Member Status */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                  <div className="product-field" style={{ gridTemplateColumns: '140px 175px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px 142px' }}>
                     <label htmlFor="sa-custno">Customer No</label>
                     <input id="sa-custno" type="text" placeholder="Customer No" />
                   </div>
-                  <div className="product-field" style={{ gridTemplateColumns: '100px 175px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '100px 142px' }}>
                     <label htmlFor="sa-memno">Membership No</label>
                     <input id="sa-memno" type="text" placeholder="Membership No" />
                   </div>
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-status">Member Status</label>
-                  <select id="sa-status" defaultValue="Approved" style={{ maxWidth: '175px' }}>
+                  <select id="sa-status" defaultValue="Approved" style={{ maxWidth: '142px' }}>
                     <option>Approved</option>
                     <option>Pending</option>
                     <option>Rejected</option>
@@ -1727,18 +1979,21 @@ export default function ProductModule({
                 </div>
               </div>
 
-              {/* Row 4: Member Name (wide) | Branch */}
+              {/* Row 4: Member Date (right) / Member Name (wide) | Customer Branch */}
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-name">Member Name</label>
-                  <input id="sa-name" type="text" placeholder="Member Name" style={{ maxWidth: '470px' }} />
+                  <input id="sa-name" type="text" placeholder="Member Name" style={{ maxWidth: '446px' }} />
                 </div>
-                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
-                  <label htmlFor="sa-branch">Branch</label>
-                  <select id="sa-branch" defaultValue="001" style={{ maxWidth: '175px' }}>
-                    <option value="001">001 - Head Office</option>
-                    <option value="002">002 - City Branch</option>
-                  </select>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                    <label htmlFor="sa-memdate">Member Date</label>
+                    <input id="sa-memdate" type="date" style={{ maxWidth: '142px' }} />
+                  </div>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                    <label htmlFor="sa-cbranch">Customer Branch</label>
+                    <input id="sa-cbranch" type="text" placeholder="Customer Branch" style={{ maxWidth: '142px' }} />
+                  </div>
                 </div>
               </div>
 
@@ -1746,11 +2001,11 @@ export default function ProductModule({
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-shares">No. of Shares</label>
-                  <input id="sa-shares" type="number" placeholder="No. of Shares" style={{ maxWidth: '175px' }} />
+                  <input id="sa-shares" type="number" placeholder="No. of Shares" style={{ maxWidth: '142px' }} />
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-faceval">Face Value</label>
-                  <input id="sa-faceval" type="number" placeholder="Face Value" style={{ maxWidth: '175px' }} />
+                  <input id="sa-faceval" type="number" placeholder="Face Value" style={{ maxWidth: '142px' }} />
                 </div>
               </div>
 
@@ -1758,11 +2013,95 @@ export default function ProductModule({
               <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-meetdate">Meeting Date</label>
-                  <input id="sa-meetdate" type="date" style={{ maxWidth: '175px' }} />
+                  <input id="sa-meetdate" type="date" style={{ maxWidth: '142px' }} />
                 </div>
                 <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
                   <label htmlFor="sa-shramt">Shares Amount</label>
-                  <input id="sa-shramt" type="number" placeholder="Shares Amount" style={{ maxWidth: '175px' }} />
+                  <input id="sa-shramt" type="number" placeholder="Shares Amount" style={{ maxWidth: '142px' }} />
+                </div>
+              </div>
+
+              {/* Row 7: Allotment Date | Purpose of Shares */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-allotdate">Allotment Date</label>
+                  <input id="sa-allotdate" type="date" style={{ maxWidth: '142px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-purpose">Purpose of Shares</label>
+                  <input id="sa-purpose" type="text" placeholder="Purpose of Shares" style={{ maxWidth: '142px' }} />
+                </div>
+              </div>
+
+              {/* Row 8: Certificate No | Voting Rights */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-certno">Certificate No</label>
+                  <input id="sa-certno" type="text" placeholder="Certificate No" style={{ maxWidth: '142px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-voting">Voting Rights</label>
+                  <div className="multi-input-row">
+                    <input id="sa-voting" type="text" style={{ width: '139px' }} />
+                    <select aria-label="Voting Rights Yes or No" defaultValue="Yes" style={{ width: '67px' }}>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 9: Staff Indicator + Employee ID | Designation */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px 214px' }}>
+                    <label htmlFor="sa-staff">Staff Indicator</label>
+                    <div className="multi-input-row">
+                      <input id="sa-staff" type="text" style={{ width: '142px' }} />
+                      <select aria-label="Staff Indicator Yes or No" defaultValue="No" style={{ width: '67px' }}>
+                        <option>Yes</option>
+                        <option>No</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="product-field" style={{ gridTemplateColumns: '90px 139px' }}>
+                    <label htmlFor="sa-empid">Employee ID</label>
+                    <input id="sa-empid" type="text" />
+                  </div>
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-desig">Designation</label>
+                  <input id="sa-desig" type="text" style={{ maxWidth: '139px' }} />
+                </div>
+              </div>
+
+              {/* Row 10: Date of Birth + Age | Customer Type */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="product-field" style={{ gridTemplateColumns: '140px 142px' }}>
+                    <label htmlFor="sa-dob">Date of Birth</label>
+                    <input id="sa-dob" type="date" />
+                  </div>
+                  <div className="product-field" style={{ gridTemplateColumns: '38px 60px' }}>
+                    <label htmlFor="sa-age">Age</label>
+                    <input id="sa-age" type="number" />
+                  </div>
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-ctype">Customer Type</label>
+                  <input id="sa-ctype" type="text" style={{ maxWidth: '139px' }} />
+                </div>
+              </div>
+
+              {/* Row 11: Ref A/c ID | Dividend Credit A/c ID */}
+              <div className="product-grid-2" style={{ marginBottom: '8px' }}>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-refac">Ref A/c ID</label>
+                  <input id="sa-refac" type="text" style={{ maxWidth: '142px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '140px minmax(0, 1fr)' }}>
+                  <label htmlFor="sa-divac">Dividend Credit A/c ID</label>
+                  <input id="sa-divac" type="text" style={{ maxWidth: '139px' }} />
                 </div>
               </div>
 
@@ -1785,7 +2124,7 @@ export default function ProductModule({
     )
   }
 
-  // 9. Cash Parameters (Slide 14)
+  // 9. Cash Parameters (Slide 18)
   if (page === 'product-cash-param') {
     return (
       <main className="cif-app product-page">
@@ -1793,44 +2132,55 @@ export default function ProductModule({
         <section className="work-area product-work-area">
           <div className="product-form-content">
             <div className="product-form-container form-content-spaced-top">
-              {/* Row 1: Share Product Code (2 boxes) | Status */}
-              <div className="product-grid-2" style={{ marginBottom: '10px' }}>
-                <div className="product-field">
-                  <label htmlFor="csh-prodcode">Share Product Code</label>
-                  <div className="multi-input-row">
-                    <input id="csh-prodcode" type="text" placeholder="Code" className="input-code-sm" />
-                    <input type="text" placeholder="Product Description" style={{ flex: 1, minWidth: '160px' }} />
-                  </div>
+              <div className="product-grid-1" style={{ marginBottom: '8px' }}>
+                <div className="product-field" style={{ gridTemplateColumns: '160px minmax(0, 1fr)' }}>
+                  <label htmlFor="csh-prodcode">Cash Product Code</label>
+                  <input id="csh-prodcode" type="text" style={{ width: '149px' }} />
                 </div>
-                <div className="product-field">
-                  <label htmlFor="csh-status">Status</label>
-                  <select id="csh-status" defaultValue="Active">
-                    <option>Active</option>
-                    <option>Inactive</option>
-                  </select>
+                <div className="product-field" style={{ gridTemplateColumns: '160px minmax(0, 1fr)' }}>
+                  <label htmlFor="csh-transit">Cash Transit A/c ID</label>
+                  <input id="csh-transit" type="text" style={{ width: '149px' }} />
+                </div>
+                <div className="product-field" style={{ gridTemplateColumns: '160px minmax(0, 1fr)' }}>
+                  <label htmlFor="csh-atmac">ATM A/c ID</label>
+                  <input id="csh-atmac" type="text" style={{ width: '149px' }} />
                 </div>
               </div>
 
-              {/* Row 2: Share Min. Amount | Share Max. Amount */}
-              <div className="product-grid-2" style={{ marginBottom: '10px' }}>
-                <div className="product-field">
-                  <label htmlFor="csh-minamt">Share Min. Amount</label>
-                  <input id="csh-minamt" type="number" placeholder="Min. Amount" />
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', marginTop: '16px', marginBottom: '8px' }}>
+                <div>
+                  <button className="ppt-btn" type="button" onClick={() => handleAction('Add New')}>Add New</button>
                 </div>
-                <div className="product-field">
-                  <label htmlFor="csh-maxamt">Share Max. Amount</label>
-                  <input id="csh-maxamt" type="number" placeholder="Max. Amount" />
-                </div>
+                <strong style={{ fontSize: '13px', color: '#173d66' }}>Cash Retention Limit</strong>
+                <div />
               </div>
 
-              {/* OK button inside form at bottom-left */}
-              <div className="deposit-screen-actions">
-                  <button className="action-button secondary ppt-btn ppt-btn-ok" type="button" onClick={() => handleAction('OK')}>OK</button>
-                </div>
+              <div className="product-table-wrapper">
+                <table className="product-table">
+                  <thead>
+                    <tr>
+                      <th>Branch</th>
+                      <th>Vault Limit</th>
+                      <th>Counter Limit</th>
+                      <th>ATM Limit</th>
+                      <th>Total Limit</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[1, 2, 3, 4, 5, 6].map((idx) => (
+                      <tr key={idx}>
+                        <td><input aria-label={`Branch row ${idx}`} /></td>
+                        <td><input aria-label={`Vault Limit row ${idx}`} /></td>
+                        <td><input aria-label={`Counter Limit row ${idx}`} /></td>
+                        <td><input aria-label={`ATM Limit row ${idx}`} /></td>
+                        <td><input aria-label={`Total Limit row ${idx}`} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
-
-            {/* Submit & Cancel buttons below form at bottom-left */}
-            </div>
+          </div>
           <div className="form-footer">
             <div className="footer-left">
               <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={() => handleAction('Submit')}>Submit</button>
@@ -2631,6 +2981,18 @@ export default function ProductModule({
                     <label htmlFor="am-chk9">CIBIL Charges</label>
                     <select id="am-chk9" defaultValue="No"><option>Yes</option><option>No</option></select>
                   </div>
+                </div>
+
+                {/* Row 7b: TDS Credit A/c ID */}
+                <div className="account-mapping-grid" style={{ marginBottom: '10px' }}>
+                  <div className="left-field">
+                    <label htmlFor="am-tdscr">TDS Credit A/c ID</label>
+                    <div className="multi-input-row">
+                      <input id="am-tdscr" type="text" placeholder="A/c ID" className="input-code-sm" />
+                      <input type="text" placeholder="Account Name" style={{ flex: 1, minWidth: '140px' }} />
+                    </div>
+                  </div>
+                  <div />
                 </div>
 
                 {/* Row 8: Last Interest Calculated Date | Next Interest Calculation Date */}
@@ -4286,6 +4648,19 @@ export default function ProductModule({
           </div>
         </section>
       </main>
+    )
+  }
+
+  // Extended PPT pages (Slides 12-15 and Locker Module Slides 37-46)
+  if (extendedProductPages.has(page)) {
+    return (
+      <ProductModuleExtensions
+        page={page}
+        pageTitle={pageTitle}
+        onPageChange={onPageChange}
+        onBack={onBack}
+        headerProps={headerProps}
+      />
     )
   }
 

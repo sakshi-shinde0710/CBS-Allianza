@@ -1545,6 +1545,20 @@ function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, sea
   const [recordsByPage, setRecordsByPage] = useState({})
   const [selectedRecordId, setSelectedRecordId] = useState(null)
   const [notice, setNotice] = useState('')
+  const [selectedAcctCategory, setSelectedAcctCategory] = useState('casa')
+  const [accountCounts, setAccountCounts] = useState({ casa: '12', deposits: '8', loans: '5', ccod: '3' })
+  const [accountRows, setAccountRows] = useState(() =>
+    Array.from({ length: 7 }, (_, idx) => ({
+      id: idx + 1,
+      branch: '',
+      productType: '',
+      accountNo: '',
+      accountName: '',
+      openDate: '',
+      accountStatus: '',
+      modeOfOperation: '',
+    }))
+  )
   const values = valuesByPage[screen.id] ?? {}
   const records = recordsByPage[screen.id] ?? []
   const tables = screen.tables ?? (screen.table ? [screen.table] : [])
@@ -1853,10 +1867,12 @@ function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, sea
   }
 
   return (
-    <main className={`cif-app remaining-page ${page === 'deposit-landing' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' ? 'customer-landing-page' : 'deposit-page compact-tabs'}`}>
+    <main className={`cif-app remaining-page ${page === 'deposit-submodules' || page === 'deposit-si-landing' || page === 'deposit-cheque-landing' ? 'customer-landing-page' : 'deposit-page compact-tabs'}`}>
       <BankingHeader
         pageTitle={
-          page === 'deposit-landing'
+          page === 'deposit-landing' || page === 'deposit-account-module'
+            ? 'Account Module'
+            : page === 'deposit-submodules'
             ? 'Deposit Module'
             : page === 'deposit-si-landing'
             ? 'Standing Instructions Module'
@@ -1870,7 +1886,170 @@ function DepositModule({ page, pageTitle, onPageChange, onBack, searchValue, sea
         onSearch={onSearch}
         onNavigateHome={onBack || onNavigateHome}
       />
-      {page === 'deposit-landing' ? (
+      {page === 'deposit-landing' || page === 'deposit-account-module' ? (
+        <section className="work-area deposit-screen-work-area">
+          <div className="form-content deposit-content deposit-account-overview">
+            {(() => {
+              const acctCategories = [
+                {
+                  key: 'casa',
+                  label: 'CASA',
+                  cls: 'card-casa',
+                  target: 'deposit-casa-create',
+                  title: 'CASA Account Master',
+                  createTarget: 'deposit-casa-create',
+                  createTitle: 'CASA Account Master',
+                  sampleRows: [
+                    { branch: '001', productType: 'Savings', accountNo: '001010000142', accountName: 'Ramesh Kulkarni', openDate: '2026-01-15', accountStatus: 'Active', modeOfOperation: 'Single' },
+                    { branch: '001', productType: 'Current', accountNo: '001020000289', accountName: 'Mahalaxmi Traders', openDate: '2026-02-10', accountStatus: 'Active', modeOfOperation: 'Jointly' },
+                  ],
+                },
+                {
+                  key: 'deposits',
+                  label: 'DEPOSITS',
+                  cls: 'card-deposits',
+                  target: 'deposit-td-create',
+                  title: 'TD Account Master',
+                  createTarget: 'deposit-td-create',
+                  createTitle: 'TD Account Master',
+                  sampleRows: [
+                    { branch: '001', productType: 'Fixed Deposit', accountNo: '001030000410', accountName: 'Sneha Deshmukh', openDate: '2026-03-05', accountStatus: 'Active', modeOfOperation: 'Single' },
+                    { branch: '002', productType: 'Daily Deposit', accountNo: '002030000512', accountName: 'Vikram Joshi', openDate: '2026-04-12', accountStatus: 'Active', modeOfOperation: 'Either or Survivor' },
+                  ],
+                },
+                {
+                  key: 'loans',
+                  label: 'LOANS',
+                  cls: 'card-loans',
+                  target: 'loan-account-creation',
+                  title: 'Account Creation',
+                  createTarget: 'loan-account-creation',
+                  createTitle: 'Account Creation',
+                  sampleRows: [
+                    { branch: '001', productType: 'Term Loan', accountNo: '001040000701', accountName: 'Apex Enterprises', openDate: '2026-05-18', accountStatus: 'Active', modeOfOperation: 'Jointly' },
+                    { branch: '001', productType: 'Gold Loan', accountNo: '001040000815', accountName: 'Anita Patil', openDate: '2026-06-22', accountStatus: 'Active', modeOfOperation: 'Single' },
+                  ],
+                },
+                {
+                  key: 'ccod',
+                  label: 'CC/OD',
+                  cls: 'card-ccod',
+                  target: 'deposit-casa-info',
+                  title: 'CASA Account Master',
+                  createTarget: 'deposit-casa-info',
+                  createTitle: 'CASA Account Master',
+                  sampleRows: [
+                    { branch: '001', productType: 'Cash Credit', accountNo: '001050000902', accountName: 'Sahyadri Steel', openDate: '2026-07-08', accountStatus: 'Active', modeOfOperation: 'Jointly' },
+                    { branch: '002', productType: 'Overdraft', accountNo: '002050000944', accountName: 'City Power Corp', openDate: '2026-08-14', accountStatus: 'Active', modeOfOperation: 'Single' },
+                  ],
+                },
+              ]
+              const activeCat = acctCategories.find((c) => c.key === selectedAcctCategory) || acctCategories[0]
+
+              const handleViewDetails = (cat) => {
+                setSelectedAcctCategory(cat.key)
+                setAccountRows(
+                  Array.from({ length: 7 }, (_, idx) => ({
+                    id: idx + 1,
+                    ...(cat.sampleRows[idx] || {
+                      branch: '',
+                      productType: '',
+                      accountNo: '',
+                      accountName: '',
+                      openDate: '',
+                      accountStatus: '',
+                      modeOfOperation: '',
+                    }),
+                  }))
+                )
+              }
+
+              return (
+                <>
+                  <div className="deposit-acct-cards">
+                    {acctCategories.map((card) => (
+                      <div className="deposit-acct-col" key={card.key}>
+                        <button
+                          type="button"
+                          className={`deposit-acct-box ${card.cls} ${selectedAcctCategory === card.key ? 'active' : ''}`}
+                          onClick={() => navigateTo(card.target, card.title)}
+                        >
+                          {card.label}
+                        </button>
+                        <div className="deposit-acct-count-row">
+                          <label htmlFor={`acct-count-${card.key}`}>No of Accounts</label>
+                          <input
+                            id={`acct-count-${card.key}`}
+                            type="text"
+                            value={accountCounts[card.key] ?? ''}
+                            onChange={(e) => setAccountCounts((prev) => ({ ...prev, [card.key]: e.target.value }))}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          className={`small-action-button deposit-acct-view-btn ${selectedAcctCategory === card.key ? 'active' : ''}`}
+                          onClick={() => handleViewDetails(card)}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="deposit-acct-table-actions">
+                    <button
+                      type="button"
+                      className="small-action-button"
+                      onClick={() => navigateTo(activeCat.createTarget, activeCat.createTitle)}
+                    >
+                      Create New
+                    </button>
+                  </div>
+                </>
+              )
+            })()}
+
+            <div className="table-scroll">
+              <table className="document-table deposit-record-table deposit-acct-table">
+                <thead>
+                  <tr>
+                    <th>Branch</th>
+                    <th>Product Type</th>
+                    <th>Account No</th>
+                    <th>Account Name</th>
+                    <th>Open Date</th>
+                    <th>Account Status</th>
+                    <th>Mode of Operation</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {accountRows.map((row) => (
+                    <tr key={row.id}>
+                      <td><input className="table-input" aria-label={`Branch row ${row.id}`} value={row.branch} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, branch: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Product Type row ${row.id}`} value={row.productType} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, productType: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Account No row ${row.id}`} value={row.accountNo} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, accountNo: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Account Name row ${row.id}`} value={row.accountName} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, accountName: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Open Date row ${row.id}`} type="date" value={row.openDate} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, openDate: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Account Status row ${row.id}`} value={row.accountStatus} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, accountStatus: e.target.value } : r))} /></td>
+                      <td><input className="table-input" aria-label={`Mode of Operation row ${row.id}`} value={row.modeOfOperation} onChange={(e) => setAccountRows((p) => p.map((r) => r.id === row.id ? { ...r, modeOfOperation: e.target.value } : r))} /></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="deposit-overview-next-row">
+              <button
+                type="button"
+                className="action-button primary"
+                onClick={() => navigateTo('deposit-submodules', 'Deposit Module')}
+              >
+                NEXT
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : page === 'deposit-submodules' ? (
         <section className="work-area module-landing">
           <h1>Deposit Module</h1>
           <p>Select a submodule to open its page.</p>

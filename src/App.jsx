@@ -6,6 +6,7 @@ import DepositModule from './DepositModule.jsx'
 import ProductModule from './ProductModule.jsx'
 import TransactionModule from './TransactionModule.jsx'
 import LoanModule from './LoanModule.jsx'
+import ChargesModule from './ChargesModule.jsx'
 import { allSubmodules } from './customerNavigation.js'
 import './App.css'
 
@@ -23,11 +24,12 @@ export default function App() {
     if (found) return found.name
 
     if (page.startsWith('corporate-')) return 'Corporate Customer Master'
-    if (page.startsWith('kyc-')) return 'CKYC Master'
+    if (page.startsWith('kyc-')) return 'KYC Master'
     if (page.startsWith('tds-documents')) return 'Signature / Photo Master'
     if (page.startsWith('tds-')) return 'TDS Updation'
     if (page.startsWith('customer-individual-')) return 'Individual Customer Master'
     if (page.startsWith('deposit-casa-')) return 'CASA Account Master'
+    if (page === 'deposit-submodules') return 'Deposit Module'
     if (page.startsWith('deposit-td-nomination')) return 'Nomination Updation'
     if (page.startsWith('deposit-td-')) return 'TD Account Master'
     if (page.startsWith('deposit-dds-agent')) return 'Daily Deposit Agent Master'
@@ -48,7 +50,9 @@ export default function App() {
     if (page === 'product-share-landing') return 'Share Module'
     if (page === 'product-parameters-landing') return 'Parameters Module'
     if (page === 'product-bank-landing') return 'Bank Module'
-    if (page === 'product-landing') return 'Product & Parameters'
+    if (page === 'product-locker-landing') return 'Locker Module'
+    if (page === 'product-landing') return 'User Management'
+    if (page === 'product-submodules') return 'Product & Parameters'
     if (page.startsWith('product-')) return 'Product & Parameters'
     if (page === 'txn-cash-landing') return 'Cash Transaction'
     if (page === 'txn-transfer-landing') return 'Transfer Transaction'
@@ -57,6 +61,20 @@ export default function App() {
     if (page.startsWith('txn-')) return 'Transaction Module'
     if (page === 'loan-landing') return 'Loan Module'
     if (page.startsWith('loan-')) return 'Loan Module'
+    if (page === 'charges-landing') return 'Charges Module'
+    if (page === 'charges-charge-landing') return 'Charge'
+    if (page === 'charges-tax-landing') return 'Tax'
+    if (page === 'charges-list') return 'Charges List'
+    if (page === 'charges-cheque-book') return 'Cheque Book Issue Charges'
+    if (page === 'charges-cheque-stop') return 'Cheque Stop Payment Charges'
+    if (page === 'charges-nach-return') return 'NACH / ECS / Cheque Return Charges'
+    if (page === 'charges-loan-processing') return 'Loan Processing Charges'
+    if (page === 'charges-sms-alert') return 'SMS Alert Charges'
+    if (page === 'charges-locker-rent') return 'Locker Rent Charges'
+    if (page === 'charges-atm') return 'ATM Charges'
+    if (page === 'charges-tax-list') return 'Tax Code'
+    if (page === 'charges-tax-form') return 'Tax Code Setup'
+    if (page.startsWith('charges-')) return 'Charges Module'
 
     return ''
   }
@@ -163,17 +181,72 @@ export default function App() {
       return
     }
 
-    // If on Product Level 2 landings or Level 1 direct pages, return to product-landing
+    if (activePage === 'charges-landing') {
+      navigationHistory.current = []
+      setActivePage('dashboard')
+      setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage === 'charges-charge-landing' || activePage === 'charges-tax-landing') {
+      navigationHistory.current = []
+      setActivePage('charges-landing')
+      setSubmoduleTitle('Charges Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage === 'charges-tax-list' || activePage === 'charges-tax-form') {
+      navigationHistory.current = []
+      setActivePage('charges-tax-landing')
+      setSubmoduleTitle('Tax')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage.startsWith('charges-')) {
+      navigationHistory.current = []
+      setActivePage('charges-charge-landing')
+      setSubmoduleTitle('Charge')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage === 'product-landing') {
+      navigationHistory.current = []
+      setActivePage('dashboard')
+      setSubmoduleTitle('')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (activePage === 'product-submodules') {
+      navigationHistory.current = []
+      setActivePage('product-landing')
+      setSubmoduleTitle('User Management')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Product Level 2 landings or Level 1 direct pages, return to product-submodules
     if (
       activePage === 'product-user-landing' ||
       activePage === 'product-share-landing' ||
       activePage === 'product-parameters-landing' ||
       activePage === 'product-bank-landing' ||
+      activePage === 'product-locker-landing' ||
       activePage === 'product-cts' ||
       activePage.startsWith('product-lookup')
     ) {
       navigationHistory.current = []
-      setActivePage('product-landing')
+      setActivePage('product-submodules')
       setSubmoduleTitle('Product & Parameters')
       setSearchValue('')
       setSearchMessage('')
@@ -209,12 +282,23 @@ export default function App() {
       activePage.startsWith('product-product-') ||
       activePage.startsWith('product-scheme-') ||
       activePage.startsWith('product-exception-') ||
+      activePage.startsWith('product-param-') ||
       activePage === 'product-balance-view' ||
       activePage === 'product-loan-balance-view'
     ) {
       navigationHistory.current = []
       setActivePage('product-parameters-landing')
       setSubmoduleTitle('Parameters Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Locker submodules, return to product-locker-landing
+    if (activePage.startsWith('product-locker-')) {
+      navigationHistory.current = []
+      setActivePage('product-locker-landing')
+      setSubmoduleTitle('Locker Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -233,10 +317,20 @@ export default function App() {
       return
     }
 
-    // If on Standing Instruction landing, go back to deposit-landing
-    if (activePage === 'deposit-si-landing') {
+    // If on Deposit Submodules landing, go back to deposit-landing (Account Overview)
+    if (activePage === 'deposit-submodules') {
       navigationHistory.current = []
       setActivePage('deposit-landing')
+      setSubmoduleTitle('Account Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    // If on Standing Instruction landing, go back to deposit-submodules
+    if (activePage === 'deposit-si-landing') {
+      navigationHistory.current = []
+      setActivePage('deposit-submodules')
       setSubmoduleTitle('Deposit Module')
       setSearchValue('')
       setSearchMessage('')
@@ -253,10 +347,10 @@ export default function App() {
       return
     }
 
-    // If on Cheque Book landing, go back to deposit-landing
+    // If on Cheque Book landing, go back to deposit-submodules
     if (activePage === 'deposit-cheque-landing') {
       navigationHistory.current = []
-      setActivePage('deposit-landing')
+      setActivePage('deposit-submodules')
       setSubmoduleTitle('Deposit Module')
       setSearchValue('')
       setSearchMessage('')
@@ -273,11 +367,11 @@ export default function App() {
       return
     }
 
-    // If currently on any other Deposit Module page, return directly to deposit-landing
+    // If currently on any other Deposit Module page, return directly to deposit-submodules
     if (activePage.startsWith('deposit-')) {
       navigationHistory.current = []
-      setActivePage('deposit-landing')
-      setSubmoduleTitle('')
+      setActivePage('deposit-submodules')
+      setSubmoduleTitle('Deposit Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -388,6 +482,16 @@ export default function App() {
     }
 
     if (
+      query === 'locker module' ||
+      query === 'locker'
+    ) {
+      navigateTo('product-locker-landing', 'Locker Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
       query === 'transaction' ||
       query === 'transaction module' ||
       'transaction module'.startsWith(query)
@@ -399,11 +503,32 @@ export default function App() {
     }
 
     if (
+      query === 'charges' ||
+      query === 'charges module' ||
+      'charges module'.startsWith(query)
+    ) {
+      navigateTo('charges-landing', 'Charges Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
       query === 'loan' ||
       query === 'loan module' ||
       'loan module'.startsWith(query)
     ) {
       navigateTo('loan-landing', 'Loan Module')
+      setSearchValue('')
+      setSearchMessage('')
+      return
+    }
+
+    if (
+      query === 'account module' ||
+      'account module'.startsWith(query)
+    ) {
+      navigateTo('deposit-account-module', 'Account Module')
       setSearchValue('')
       setSearchMessage('')
       return
@@ -520,7 +645,13 @@ export default function App() {
     return (
       <ProductModule
         page={activePage}
-        pageTitle={activePage === 'product-landing' ? 'Product & Parameters' : currentHeading}
+        pageTitle={
+          activePage === 'product-landing'
+            ? 'User Management'
+            : activePage === 'product-submodules'
+              ? 'Product & Parameters'
+              : currentHeading
+        }
         onPageChange={navigateTo}
         onBack={goBack}
         {...headerProps}
@@ -545,6 +676,18 @@ export default function App() {
       <LoanModule
         page={activePage}
         pageTitle={activePage === 'loan-landing' ? 'Loan Module' : currentHeading}
+        onPageChange={navigateTo}
+        onBack={goBack}
+        {...headerProps}
+      />
+    )
+  }
+
+  if (activePage.startsWith('charges-')) {
+    return (
+      <ChargesModule
+        page={activePage}
+        pageTitle={activePage === 'charges-landing' ? 'Charges Module' : currentHeading}
         onPageChange={navigateTo}
         onBack={goBack}
         {...headerProps}
@@ -614,6 +757,14 @@ export default function App() {
             >
               <strong>Loan Module</strong>
               <span>Account Creation, Gold Loan Maintenance & Deposit Loan Account Creation</span>
+            </button>
+            <button
+              className="module-box"
+              type="button"
+              onClick={() => navigateTo('charges-landing', 'Charges Module')}
+            >
+              <strong>Charges Module</strong>
+              <span>Cheque, Return, Loan Processing, SMS, Locker, ATM & Tax Code</span>
             </button>
           </div>
         </div>

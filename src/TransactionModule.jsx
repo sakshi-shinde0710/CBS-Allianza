@@ -47,6 +47,19 @@ export default function TransactionModule({
   const [neftChargesEnabled, setNeftChargesEnabled] = useState('Yes')
   const [overviewEntryDate, setOverviewEntryDate] = useState('')
   const [overviewBranch, setOverviewBranch] = useState('001')
+  const [showCreateNewForm, setShowCreateNewForm] = useState(false)
+  const [createNewError, setCreateNewError] = useState('')
+  const [createNewDraft, setCreateNewDraft] = useState({
+    date: '',
+    setNo: '',
+    scrollNo: '',
+    accountNo: '',
+    accountName: '',
+    instrumentNo: '',
+    drCr: 'DR',
+    amount: '',
+    particulars: '',
+  })
   const [overviewRows, setOverviewRows] = useState(() =>
     Array.from({ length: 8 }, (_, idx) => ({
       id: idx + 1,
@@ -66,6 +79,8 @@ export default function TransactionModule({
     setPrevPage(page)
     setActiveTab(page === 'txn-cash-denomination' ? 1 : 0)
     setSelectedInwardRow(page === 'txn-clearing-image' ? INITIAL_INWARD_ROWS[0] : null)
+    setShowCreateNewForm(false)
+    setCreateNewError('')
   }
 
   const handleAction = (label) => {
@@ -158,22 +173,62 @@ export default function TransactionModule({
       { key: 'clearing', title: 'CLEARING', targetPage: 'txn-clearing-landing', targetTitle: 'Clearing' },
     ]
 
-    const addOverviewRow = () => {
-      setOverviewRows((prev) => [
-        ...prev,
-        {
-          id: prev.length + 1,
-          date: overviewEntryDate || '',
-          setNo: '',
-          scrollNo: '',
-          accountNo: '',
-          accountName: '',
-          instrumentNo: '',
-          drCr: '',
-          amount: '',
-          particulars: '',
-        },
-      ])
+    const openCreateNewForm = () => {
+      setCreateNewError('')
+      setCreateNewDraft({
+        date: overviewEntryDate || new Date().toISOString().slice(0, 10),
+        setNo: '',
+        scrollNo: '',
+        accountNo: '',
+        accountName: '',
+        instrumentNo: '',
+        drCr: 'DR',
+        amount: '',
+        particulars: '',
+      })
+      setShowCreateNewForm(true)
+    }
+
+    const submitCreateNewForm = () => {
+      if (!createNewDraft.date.trim()) {
+        setCreateNewError('Date is required.')
+        return
+      }
+      if (!createNewDraft.accountNo.trim()) {
+        setCreateNewError('Account No is required.')
+        return
+      }
+      const amtNum = Number(createNewDraft.amount)
+      if (!createNewDraft.amount.trim() || Number.isNaN(amtNum) || amtNum <= 0) {
+        setCreateNewError('Please enter a valid Amount greater than 0.')
+        return
+      }
+
+      setOverviewRows((prev) => {
+        const nextRecord = {
+          id: Date.now(),
+          date: createNewDraft.date.trim(),
+          setNo: createNewDraft.setNo.trim(),
+          scrollNo: createNewDraft.scrollNo.trim(),
+          accountNo: createNewDraft.accountNo.trim(),
+          accountName: createNewDraft.accountName.trim(),
+          instrumentNo: createNewDraft.instrumentNo.trim(),
+          drCr: createNewDraft.drCr.trim() || 'DR',
+          amount: amtNum.toFixed(2),
+          particulars: createNewDraft.particulars.trim(),
+        }
+        const firstEmptyIdx = prev.findIndex(
+          (r) => !r.date && !r.accountNo && !r.amount && !r.accountName && !r.particulars
+        )
+        if (firstEmptyIdx >= 0) {
+          return prev.map((r, idx) => (idx === firstEmptyIdx ? { ...nextRecord, id: r.id } : r))
+        }
+        return [...prev, { ...nextRecord, id: prev.length + 1 }]
+      })
+
+      setCreateNewError('')
+      setShowCreateNewForm(false)
+      handleAction('Transaction Submitted')
     }
 
     const updateOverviewCell = (id, field, value) => {
@@ -182,11 +237,150 @@ export default function TransactionModule({
       )
     }
 
+    if (showCreateNewForm) {
+      return (
+        <main className="cif-app product-page">
+          <BankingHeader pageTitle="New Transaction Entry" {...headerProps} />
+          <section className="work-area product-work-area">
+            <div className="product-form-content">
+              {createNewError && (
+                <div className="notice" style={{ marginBottom: '8px', color: '#a61d24', borderColor: '#d98c8f', background: '#fff1f0' }}>
+                  {createNewError}
+                </div>
+              )}
+              <div className="product-form-container">
+                <div className="txn-section-header">Transaction Entry Details</div>
+                <div className="txn-section-box">
+                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
+                    <div className="product-field">
+                      <label htmlFor="cn-date">Date *</label>
+                      <input
+                        id="cn-date"
+                        type="date"
+                        value={createNewDraft.date}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, date: e.target.value }))}
+                      />
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-setno">Set No</label>
+                      <input
+                        id="cn-setno"
+                        type="text"
+                        placeholder="Set No"
+                        value={createNewDraft.setNo}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, setNo: e.target.value }))}
+                      />
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-scrollno">Scroll No</label>
+                      <input
+                        id="cn-scrollno"
+                        type="text"
+                        placeholder="Scroll No"
+                        value={createNewDraft.scrollNo}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, scrollNo: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
+                    <div className="product-field">
+                      <label htmlFor="cn-accno">Account No *</label>
+                      <input
+                        id="cn-accno"
+                        type="text"
+                        placeholder="Account No"
+                        value={createNewDraft.accountNo}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, accountNo: e.target.value }))}
+                      />
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-accname">Account Name</label>
+                      <input
+                        id="cn-accname"
+                        type="text"
+                        placeholder="Account Name"
+                        value={createNewDraft.accountName}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, accountName: e.target.value }))}
+                      />
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-instno">Instrument No</label>
+                      <input
+                        id="cn-instno"
+                        type="text"
+                        placeholder="Instrument No"
+                        value={createNewDraft.instrumentNo}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, instrumentNo: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="product-grid-3">
+                    <div className="product-field">
+                      <label htmlFor="cn-drcr">Dr / Cr *</label>
+                      <select
+                        id="cn-drcr"
+                        value={createNewDraft.drCr}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, drCr: e.target.value }))}
+                      >
+                        <option value="DR">DR</option>
+                        <option value="CR">CR</option>
+                      </select>
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-amt">Amount *</label>
+                      <input
+                        id="cn-amt"
+                        type="number"
+                        step="0.01"
+                        placeholder="0.00"
+                        value={createNewDraft.amount}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, amount: e.target.value }))}
+                      />
+                    </div>
+                    <div className="product-field">
+                      <label htmlFor="cn-part">Particulars</label>
+                      <input
+                        id="cn-part"
+                        type="text"
+                        placeholder="Particulars"
+                        value={createNewDraft.particulars}
+                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, particulars: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="form-footer">
+              <div className="footer-left">
+                <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={submitCreateNewForm}>
+                  Submit
+                </button>
+                <button
+                  className="action-button secondary ppt-btn ppt-btn-cancel"
+                  type="button"
+                  onClick={() => {
+                    setCreateNewError('')
+                    setShowCreateNewForm(false)
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </section>
+        </main>
+      )
+    }
+
     return (
       <main className="cif-app product-page">
         <BankingHeader pageTitle={pageTitle || 'Transaction Module'} {...headerProps} />
         <section className="work-area product-work-area">
           <div className="product-form-content txn-overview-content">
+            {statusMessage && <div className="notice" style={{ marginBottom: '8px' }}>{statusMessage}</div>}
             <div className="txn-overview-top">
               <div className="product-field txn-overview-top-field">
                 <label htmlFor="txn-ov-date">Entry Date</label>
@@ -241,7 +435,7 @@ export default function TransactionModule({
             </div>
 
             <div className="txn-overview-table-actions">
-              <button type="button" className="product-btn-sm" onClick={addOverviewRow}>
+              <button type="button" className="product-btn-sm" onClick={openCreateNewForm}>
                 Create New
               </button>
             </div>
@@ -1065,7 +1259,7 @@ export default function TransactionModule({
                   </div>
                 </div>
 
-                <div className="product-grid-3" style={{ marginBottom: '6px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '12px', marginBottom: '6px' }}>
                   <div className="product-field">
                     <label htmlFor="cc-dr-status">Account Status</label>
                     <input id="cc-dr-status" type="text" placeholder="Active" readOnly />
@@ -1074,6 +1268,7 @@ export default function TransactionModule({
                     <label htmlFor="cc-dr-bal">Current Balance</label>
                     <input id="cc-dr-bal" type="text" placeholder="0.00" readOnly />
                   </div>
+                  <div />
                   <div className="product-field">
                     <label htmlFor="cc-dr-act">Activity</label>
                     <select id="cc-dr-act" defaultValue="DR - Debit">
@@ -1111,8 +1306,8 @@ export default function TransactionModule({
                     <input id="cc-dr-instdate" type="date" />
                   </div>
                   <div className="product-field">
-                    <label htmlFor="cc-dr-amt">Amount</label>
-                    <input id="cc-dr-amt" type="number" placeholder="0.00" />
+                    <label htmlFor="cc-amt">Amount</label>
+                    <input id="cc-amt" type="number" placeholder="0.00" />
                   </div>
                 </div>
 
@@ -1144,7 +1339,7 @@ export default function TransactionModule({
                   </div>
                 </div>
 
-                <div className="product-grid-3">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '12px' }}>
                   <div className="product-field">
                     <label htmlFor="cc-cr-insttype">Instrument Type</label>
                     <select id="cc-cr-insttype" defaultValue="Transfer Slip">
@@ -1156,6 +1351,7 @@ export default function TransactionModule({
                     <label htmlFor="cc-cr-instno">Instrument No</label>
                     <input id="cc-cr-instno" type="text" placeholder="Instrument No" />
                   </div>
+                  <div />
                   <div className="product-field">
                     <label htmlFor="cc-cr-amt">Amount</label>
                     <input id="cc-cr-amt" type="number" placeholder="0.00" />
@@ -1166,8 +1362,8 @@ export default function TransactionModule({
               {renderUtilityBar()}
             </div>
           </div>
-          <div className="form-footer">
-            <div className="footer-left">
+          <div className="form-footer" style={{ justifyContent: 'center' }}>
+            <div className="footer-left" style={{ justifyContent: 'center' }}>
               <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={() => handleAction('Submit')}>Submit</button>
               <button className="action-button secondary ppt-btn ppt-btn-cancel" type="button" onClick={onBack}>Cancel</button>
             </div>
@@ -1605,16 +1801,16 @@ export default function TransactionModule({
                     </div>
                   </div>
 
-                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
+                  <div className="product-grid-3" style={{ marginBottom: '6px' }}>
                     <div className="product-field">
-                      <label htmlFor="img-accno">Account No</label>
-                      <input id="img-accno" type="text" readOnly value={selectedInwardRow.accNo} />
+                      <label htmlFor="img-acc">Account No</label>
+                      <input id="img-acc" type="text" readOnly value={selectedInwardRow.accNo} />
                     </div>
                     <div></div>
                     <div></div>
                   </div>
 
-                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
+                  <div className="product-grid-3" style={{ marginBottom: '6px' }}>
                     <div className="product-field">
                       <label htmlFor="img-status">Account Status</label>
                       <input id="img-status" type="text" readOnly value="Active" />
@@ -1624,19 +1820,19 @@ export default function TransactionModule({
                       <input id="img-instno" type="text" readOnly value={selectedInwardRow.instNo} />
                     </div>
                     <div className="product-field">
-                      <label htmlFor="img-instamt">Instrument Amount</label>
-                      <input id="img-instamt" type="text" readOnly value={selectedInwardRow.amount} />
+                      <label htmlFor="img-amt">Instrument Amount</label>
+                      <input id="img-amt" type="text" readOnly value={selectedInwardRow.amount} />
                     </div>
                   </div>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.9fr) minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1.55fr)', columnGap: '12px', marginBottom: '12px' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 0.85fr) minmax(0, 0.85fr) minmax(0, 1.35fr) minmax(0, 1.6fr)', columnGap: '12px', marginBottom: '12px' }}>
                     <div className="product-field">
                       <label htmlFor="img-bal">Current Balance</label>
                       <input id="img-bal" type="text" readOnly value="1,25,000.00" />
                     </div>
                     <div className="product-field">
-                      <label htmlFor="img-instdate">Instrument Date</label>
-                      <input id="img-instdate" type="text" readOnly value={selectedInwardRow.instDate} />
+                      <label htmlFor="img-date">Instrument Date</label>
+                      <input id="img-date" type="text" readOnly value={selectedInwardRow.instDate} />
                     </div>
                     <div className="product-field">
                       <label htmlFor="img-payee">Payees Name</label>
@@ -1646,12 +1842,12 @@ export default function TransactionModule({
                       <label htmlFor="img-reason">Reason Code</label>
                       <div className="multi-input-row">
                         <input id="img-reason" type="text" placeholder="Code" className="input-code-sm" />
-                        <input type="text" placeholder="Reason Description" style={{ flex: 1, minWidth: '120px' }} />
+                        <input type="text" placeholder="Reason Description" style={{ flex: 1, minWidth: '140px' }} />
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '12px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', marginBottom: '4px' }}>
                     <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={() => { handleAction('Inward Image Submit'); setSelectedInwardRow(null) }}>Submit</button>
                     <button className="action-button secondary ppt-btn ppt-btn-cancel" type="button" onClick={() => setSelectedInwardRow(null)}>Cancel</button>
                   </div>
