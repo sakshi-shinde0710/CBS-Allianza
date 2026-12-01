@@ -214,10 +214,11 @@
 
 .deposit-table-actions.center {
   justify-content: center;
-  min-height: 38px;
+  min-height: 36px;
   margin-bottom: 0;
-  border: 1px solid #222;
+  border: 1px solid #8da7b7;
   border-bottom: 0;
+  background: #f5f9fc;
 }
 
 .deposit-screen-actions {
@@ -234,11 +235,11 @@
 }
 
 .deposit-page .deposit-screen-actions .action-button {
-  min-width: 62px;
-  border: 1px solid #222;
-  border-radius: 0;
-  background: #f5f5f5;
-  color: #111;
+  min-width: 66px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #f5f9fc;
+  color: #173d66;
   font-family: Arial, sans-serif;
 }
 
@@ -253,8 +254,8 @@
 .deposit-page .deposit-record-table th,
 .deposit-page .deposit-record-table td {
   min-width: 0;
-  padding: 5px 6px;
-  border-color: #222;
+  padding: 4px 6px;
+  border-color: #8da7b7;
   overflow-wrap: anywhere;
   vertical-align: middle;
   white-space: normal;
@@ -403,5 +404,244 @@
 
   .deposit-entry-panel {
     justify-self: stretch;
+  }
+}
+
+/* ==========================================================================
+   EXACT PPT-MEASURED FIELD WIDTHS (deposit_module_(1).pptx Slides 3-23, 1in = 96px)
+   ========================================================================== */
+@media (min-width: 901px) {
+  .deposit-page .deposit-field-control > input,
+  .deposit-page .deposit-field-control > select {
+    flex: 0 1 128px;
+    max-width: 128px; /* 1.33in standard */
+  }
+
+  .deposit-page .deposit-field-control > input#deposit-customerNo {
+    flex: 0 1 100px;
+    max-width: 100px; /* 1.04in */
+  }
+
+  .deposit-page .deposit-field-control > input#deposit-freezeReason {
+    flex: 0 1 267px;
+    max-width: 267px; /* 2.78in */
+  }
+
+  .deposit-page .deposit-field-control > input#deposit-name {
+    flex: 0 1 480px;
+    max-width: 480px; /* 5.0-5.35in */
+  }
+
+  .deposit-page .deposit-field-control > input#deposit-agentName,
+  .deposit-page .deposit-field-control > input#deposit-emailId {
+    flex: 0 1 412px;
+    max-width: 412px; /* 4.29in */
+  }
+
+  .deposit-page .deposit-field-control > input#deposit-collectionArea,
+  .deposit-page .deposit-field-control > input#deposit-remarks {
+    flex: 0 1 254px;
+    max-width: 254px; /* 2.65in */
+  }
+
+  .deposit-page .deposit-field-control > .deposit-segmented-inputs {
+    max-width: 430px;
+  }
+
+  .deposit-page .deposit-field-control > .deposit-segmented-inputs:has(#deposit-tenure-1),
+  .deposit-page .deposit-field-control > .deposit-segmented-inputs:has(#deposit-renewalPeriod-1) {
+    max-width: 128px; /* 0.63in + 0.66in */
+  }
+}
+
+/* ==========================================================================
+   PPT Slide 2: Account Module Overview (CASA / DEPOSITS / LOANS / CC/OD)
+   ========================================================================== */
+.deposit-account-overview {
+  padding: 14px 18px;
+}
+
+.deposit-acct-cards {
+  display: grid;
+  grid-template-columns: 1.05fr 1.65fr 1.25fr 1.15fr;
+  column-gap: 22px;
+  align-items: start;
+  margin-bottom: 10px;
+}
+
+.deposit-acct-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.deposit-acct-box {
+  width: 100%;
+  height: 76px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #dce8f2;
+  color: #111;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 28px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.deposit-acct-box:hover,
+.deposit-acct-box.active {
+  background: #cfe2f2;
+  border-color: #315f85;
+}
+
+.deposit-acct-view-btn.active {
+  border-color: #315f85;
+  background: #dcebfa;
+  color: #173d66;
+  font-weight: 700;
+}
+
+.deposit-acct-count-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deposit-acct-count-row label {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #111;
+  white-space: nowrap;
+}
+
+.deposit-acct-count-row input {
+  width: 64px; /* 0.66in */
+  height: 24px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #f4f9fd;
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  padding: 2px 6px;
+  box-sizing: border-box;
+}
+
+.deposit-acct-count-row input:focus {
+  outline: 1px solid #1f4e78;
+  border-color: #1f4e78;
+  background: #dcebfa;
+  box-shadow: 0 0 0 2px rgba(49, 95, 133, 0.25);
+}
+
+.deposit-acct-table-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+}
+
+.deposit-acct-table th {
+  font-size: 11px;
+  padding: 4px 6px;
+}
+
+.deposit-acct-table td {
+  padding: 2px 4px;
+}
+
+.deposit-overview-next-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .deposit-acct-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 14px;
+  }
+}
+
+/* ==========================================================================
+   Deposit Module First Landing Page (Matches Transaction Module First Page)
+   ========================================================================== */
+.deposit-landing-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #d4e3ed;
+}
+
+.deposit-landing-header-row h2 {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #173d66;
+}
+
+.deposit-landing-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 28px;
+  row-gap: 22px;
+  align-items: start;
+}
+
+.deposit-landing-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.deposit-landing-box {
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid #8da7b7;
+  border-radius: 3px;
+  background: #dce8f2;
+  color: #111;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 19px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.deposit-landing-box:hover {
+  background: #cfe2f2;
+  border-color: #315f85;
+}
+
+.deposit-landing-tabs {
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  color: #3a5264;
+  text-align: center;
+  line-height: 1.35;
+  min-height: 30px;
+}
+
+@media (max-width: 900px) {
+  .deposit-landing-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 580px) {
+  .deposit-landing-cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

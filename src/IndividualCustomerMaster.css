@@ -1711,9 +1711,53 @@
   }
 }
 
-/* ==========================================================================
-   EXACT PPT-MEASURED FIELD WIDTHS (CIF_Details.pptx Slides 1-8, 1in = 96px)
-   ========================================================================== */
+/* Slide 2-5 updates: Compact Facilities, Address Screenshot 2 alignment, Networth no-scroll */
+.facility-table-compact {
+  max-width: 680px;
+}
+
+.address-local-actions {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.networth-table-toolbar {
+  display: flex;
+  justify-content: flex-start;
+  margin: 4px 0 3px;
+}
+
+.form-content-page-5 {
+  padding: 6px 12px 6px;
+}
+
+.form-content-page-5 .customer-context {
+  margin-bottom: 6px;
+}
+
+.form-content-page-5 .networth-table {
+  margin-bottom: 4px;
+}
+
+.form-content-page-5 .networth-table th,
+.form-content-page-5 .networth-table td {
+  padding: 3px 6px;
+}
+
+@media (min-width: 901px) {
+  .address-grid .field:nth-child(1) { grid-column: 1; grid-row: 1; }
+  .address-grid .field:nth-child(2) { grid-column: 2 / span 2; grid-row: 1; justify-self: center; }
+  .address-grid .field:nth-child(3) { grid-column: 4; grid-row: 1; }
+  .address-grid .field:nth-child(4) { grid-column: 1 / span 2; grid-row: 2; }
+  .address-grid .field:nth-child(5) { grid-column: 1 / span 2; grid-row: 3; }
+  .address-grid .field:nth-child(6) { grid-column: 1 / span 2; grid-row: 4; }
+  .address-grid .field:nth-child(7) { grid-column: 3 / span 2; grid-row: 4; }
+  .address-grid .field:nth-child(8) { grid-column: 1; grid-row: 5; }
+  .address-grid .field:nth-child(9) { grid-column: 2; grid-row: 5; }
+  .address-grid .field:nth-child(10) { grid-column: 3; grid-row: 5; }
+  .address-grid .field:nth-child(11) { grid-column: 4; grid-row: 5; }
+}
+
 @media (min-width: 901px) {
   .cif-app .field > input,
   .cif-app .field > select {

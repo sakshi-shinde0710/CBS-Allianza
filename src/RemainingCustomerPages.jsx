@@ -4,7 +4,7 @@ import './RemainingCustomerPages.css'
 
 const corporateFields = [
   { name: 'customerNo', label: 'Customer No', type: 'digits' },
-  { name: 'corporateName', label: 'Corporate / Entity Name' },
+  { name: 'corporateName', label: 'Corporate', parts: ['corpTitle', 'corpName'], titleOnlyTwoPart: true },
   { name: 'aliasName', label: 'Alias Name' },
   { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Company', 'Partnership', 'Limited Liability Partnership', 'Trust', 'Society', 'Other'] },
   { name: 'pan', label: 'PAN Card', maxLength: 10, action: 'Validate' },
@@ -25,6 +25,11 @@ const corporateFields = [
   { name: 'annualIncome', label: 'Annual Income', type: 'number', min: 0, step: '0.01' },
   { name: 'natureOfBusiness', label: 'Nature of Business', type: 'select', options: ['Manufacturing', 'Trading', 'Services', 'Other'] },
   { name: 'baseCcy', label: 'Base CCY', type: 'select', options: ['INR', 'USD', 'EUR', 'GBP', 'Other'] },
+  { name: 'customerCategory', label: 'Customer Category', type: 'select', options: ['General', 'Priority', 'Corporate', 'MSME', 'Other'] },
+  { name: 'riskCategory', label: 'Risk Category', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'riskCategoryDate', label: 'Risk Category Date', type: 'date' },
+  { name: 'hnwProfile', label: 'HNW Profile', type: 'select', options: ['Yes', 'No'] },
+  { name: 'msmeRegd', label: 'MSME Regd', type: 'select', options: ['Yes', 'No'] },
 ]
 
 const corporateContextFields = corporateFields.filter((field) =>
@@ -33,7 +38,7 @@ const corporateContextFields = corporateFields.filter((field) =>
 
 const kycFields = [
   { name: 'customerNo', label: 'Customer No', type: 'digits' },
-  { name: 'name', label: 'Name' },
+  { name: 'name', label: 'Name', parts: ['nameTitle', 'firstName', 'middleName', 'lastName'] },
   { name: 'aliasName', label: 'Alias Name' },
   { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Individual', 'Company', 'Partnership', 'Trust', 'Other'] },
   { name: 'effectiveDate', label: 'Effective Date', type: 'date' },
@@ -51,14 +56,19 @@ const kycFields = [
 
 const corporateKycFields = [
   { name: 'kycRating', label: 'KYC Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
-  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'] },
-  { name: 'kycDate', label: 'KYC Date', type: 'date' },
-  { name: 'ckycNo', label: 'CKYC No', type: 'digits', maxLength: 14 },
+  { name: 'ckycGenerationDate', label: 'CKYC Generation Date', type: 'date' },
   { name: 'amlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'ckycStatus', label: 'CKYC Status', type: 'select', options: ['Not Registered', 'Registered', 'Pending'] },
+  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'] },
+  { name: 'secondaryAmlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'amlRatingDate', label: 'AML Rating Date', type: 'date' },
+  { name: 'ckycNo', label: 'CKYC No', type: 'digits', maxLength: 14 },
+  { name: 'ckycFileGeneratedDate', label: 'CKYC File Generated Date', type: 'date' },
   { name: 'nextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
   { name: 'riskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
-  { name: 'ckycStatus', label: 'CKYC Status', type: 'select', options: ['Not Registered', 'Registered', 'Pending'] },
   { name: 'kycCompliantIndicator', label: 'KYC Compliant Indicator', type: 'select', options: ['Yes', 'No'] },
+  { name: 'secondaryNextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
+  { name: 'secondaryRiskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
 ]
 
 const corporateAddressFields = [
@@ -89,29 +99,29 @@ const corporateFatcaFields = [
   { name: 'fatcaClassification', label: 'FATCA Classification', type: 'select', options: ['Active NFFE', 'Passive NFFE', 'Financial Institution', 'Other'] },
 ]
 
-const corporateTabs = ['Basic Info', 'KYC Details', 'Facilities', 'Address', 'Documents', 'FATCA Details']
+const corporateTabs = ['Basic Info', 'Related Party', 'KYC Details', 'Facilities', 'Address', 'Documents', 'FATCA Details']
 const kycTabs = ['Basic Info', 'Documents']
 const tdsTabs = ['Basic Info', 'Documents']
 const moduleRoutes = {
-  corporate: ['corporate-basic', 'corporate-kyc', 'corporate-facilities', 'corporate-address', 'corporate-documents', 'corporate-fatca'],
+  corporate: ['corporate-basic', 'corporate-related', 'corporate-kyc', 'corporate-facilities', 'corporate-address', 'corporate-documents', 'corporate-fatca'],
   kyc: ['kyc-basic', 'kyc-documents'],
   tds: ['tds-updation', 'tds-documents'],
 }
 
 const contextFields = {
   corporate: [
-    { name: 'corporateName', label: 'Entity Name' },
+    { name: 'corporateName', label: 'Entity Name', parts: ['corpTitle', 'corpFirstName', 'corpMiddleName', 'corpLastName'] },
     { name: 'customerOpenDate', label: 'Customer Open Date', type: 'date' },
   ],
   kyc: [
     { name: 'customerNo', label: 'Customer No', type: 'digits' },
-    { name: 'name', label: 'Name' },
+    { name: 'name', label: 'Name', parts: ['nameTitle', 'firstName', 'middleName', 'lastName'] },
   ],
 }
 
 const tdsFields = [
   { name: 'customerNo', label: 'Customer No', type: 'digits' },
-  { name: 'name', label: 'Name' },
+  { name: 'name', label: 'Name', parts: ['nameTitle', 'firstName', 'middleName', 'lastName'] },
   { name: 'aliasName', label: 'Alias Name' },
   { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Individual', 'Company', 'Partnership', 'Trust', 'Other'] },
   { name: 'homeBranch', label: 'Home Branch' },
@@ -122,7 +132,7 @@ const tdsFields = [
 
 const signatureFields = [
   { name: 'customerNo', label: 'Customer No', type: 'digits' },
-  { name: 'name', label: 'Name' },
+  { name: 'name', label: 'Name', parts: ['nameTitle', 'firstName', 'middleName', 'lastName'] },
   { name: 'aliasName', label: 'Alias Name' },
   { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Individual', 'Company', 'Partnership', 'Trust', 'Other'] },
   { name: 'homeBranch', label: 'Home Branch' },
@@ -154,6 +164,78 @@ const documentTypes = ['Certificate of Incorporation', 'PAN Card', 'GST Certific
 
 function FormField({ field, value, onChange, onValidate, error, idPrefix = '' }) {
   const controlId = `${idPrefix}${field.name}`
+  if (field.parts) {
+    const partValues = typeof value === 'object' && value !== null ? value : {}
+    if (field.titleOnlyTwoPart) {
+      const [titleKey, nameKey] = field.parts
+      return (
+        <div className="field field-multipart">
+          <label htmlFor={`${idPrefix}${titleKey}`}>{field.label}</label>
+          <div className="name-parts corp-two-part">
+            <select
+              id={`${idPrefix}${titleKey}`}
+              aria-label={`${field.label} title`}
+              value={partValues[titleKey] ?? 'M/s'}
+              onChange={(event) => onChange(titleKey, event.target.value)}
+            >
+              <option value="M/s">M/s</option>
+              <option value="Mr.">Mr.</option>
+              <option value="Ms.">Ms.</option>
+              <option value="Mrs.">Mrs.</option>
+            </select>
+            <input
+              id={`${idPrefix}${nameKey}`}
+              name={nameKey}
+              type="text"
+              placeholder="Corporate / Entity Name"
+              value={partValues[nameKey] ?? ''}
+              onChange={(event) => onChange(nameKey, event.target.value)}
+            />
+          </div>
+          {error && <span className="field-error" role="alert">{error}</span>}
+        </div>
+      )
+    }
+    const [titleKey, firstKey, middleKey, lastKey] = field.parts
+    return (
+      <div className="field field-multipart">
+        <label htmlFor={`${idPrefix}${titleKey}`}>{field.label}</label>
+        <div className="name-parts">
+          <select
+            id={`${idPrefix}${titleKey}`}
+            aria-label={`${field.label} title`}
+            value={partValues[titleKey] ?? 'Mr.'}
+            onChange={(event) => onChange(titleKey, event.target.value)}
+          >
+            <option value="Mr.">Mr.</option>
+            <option value="Ms.">Ms.</option>
+            <option value="Mrs.">Mrs.</option>
+            <option value="M/s">M/s</option>
+          </select>
+          <input
+            aria-label="First Name"
+            placeholder="First Name"
+            value={partValues[firstKey] ?? ''}
+            onChange={(event) => onChange(firstKey, event.target.value)}
+          />
+          <input
+            aria-label="Middle Name"
+            placeholder="Middle Name"
+            value={partValues[middleKey] ?? ''}
+            onChange={(event) => onChange(middleKey, event.target.value)}
+          />
+          <input
+            aria-label="Last Name"
+            placeholder="Last Name"
+            value={partValues[lastKey] ?? ''}
+            onChange={(event) => onChange(lastKey, event.target.value)}
+          />
+        </div>
+        {error && <span className="field-error" role="alert">{error}</span>}
+      </div>
+    )
+  }
+
   const control = field.type === 'select' ? (
     <select
       id={controlId}
@@ -211,7 +293,7 @@ function FieldRows({ rows, fields, values, errors, onChange, onValidate, idPrefi
                 <FormField
                   key={name}
                   field={fieldsByName.get(name)}
-                  value={values[name]}
+                  value={fieldsByName.get(name)?.parts ? values : values[name]}
                   error={errors[name]}
                   onChange={onChange}
                   onValidate={onValidate}
@@ -360,13 +442,13 @@ function RemainingCustomerPages({
   const tabs = module === 'corporate' ? corporateTabs : module === 'kyc' ? kycTabs : tdsTabs
   const kind = module === 'corporate' ? 'corporate' : 'kyc'
   const activeTab = Math.max(0, moduleRoutes[module].indexOf(page))
-  const isCorporateDocs = module === 'corporate' && activeTab === 4
+  const isCorporateDocs = module === 'corporate' && activeTab === 5
   const isKycDocs = module === 'kyc' && activeTab === 1
   const isTdsDocuments = module === 'tds' && activeTab === 1
   const isDocuments = isCorporateDocs || isKycDocs
   const isSignatureUpload = isTdsDocuments
   const defaultTitle = module === 'corporate' ? 'Corporate Customer Master'
-    : module === 'kyc' ? 'CKYC Master'
+    : module === 'kyc' ? 'KYC Master'
       : isSignatureUpload ? 'Signature / Photo Master' : 'TDS Updation'
   const title = pageTitle || defaultTitle
   const fields = module === 'corporate' ? corporateFields : module === 'kyc' ? kycFields : tdsFields
@@ -379,6 +461,7 @@ function RemainingCustomerPages({
   const [uploads, setUploads] = useState({})
   const [facilityRows, setFacilityRows] = useState([{ id: 1 }])
   const [selectedFacilityId, setSelectedFacilityId] = useState(1)
+  const [relatedPartyRows, setRelatedPartyRows] = useState(() => createRows(9))
   const [addressRows, setAddressRows] = useState([{ id: 1 }])
   const [addressSubtab, setAddressSubtab] = useState('address')
   const uploadUrls = useRef(new Set())
@@ -596,7 +679,7 @@ function RemainingCustomerPages({
             <>
               <div className={`field-grid remaining-context-grid ${isCorporateDocs ? 'remaining-corporate-context' : ''}`}>
                 {contextFields[kind].map((field) => (
-                  <FormField key={field.name} field={field} value={values[field.name]} onChange={setField} />
+                  <FormField key={field.name} field={field} value={field.parts ? values : values[field.name]} onChange={setField} />
                 ))}
               </div>
               {isCorporateDocs && (
@@ -709,14 +792,15 @@ function RemainingCustomerPages({
               {[
                 ['customerNo', 'homeBranch', 'groupCustomerNo'],
                 ['corporateName', 'corporateActions', 'pan'],
-                ['aliasName', null, null],
+                ['aliasName', null, 'customerStatus'],
                 ['customerType', 'natureOfBusiness', 'subSector'],
                 ['registrationNo', 'businessCommencementDate', 'incorporationDate'],
-                ['gstNo', null, 'udyogAadharNo'],
-                ['freezeType', 'freezeReason', 'customerStatus'],
+                ['gstNo', 'baseCcy', 'udyogAadharNo'],
+                ['freezeType', 'freezeReason', 'customerCategory'],
                 ['tdsFlag', null, 'form121SubmissionDate'],
                 ['fundSource', null, 'annualIncome'],
-                ['baseCcy', null, null],
+                ['riskCategory', null, 'riskCategoryDate'],
+                ['hnwProfile', null, 'msmeRegd'],
               ].map((row, rowIndex) => (
                 <div className="remaining-corporate-row" key={`corporate-row-${rowIndex}`}>
                   {row.map((name, columnIndex) => {
@@ -730,29 +814,64 @@ function RemainingCustomerPages({
                       )
                     }
                     const field = corporateFields.find((item) => item.name === name)
-                    return <FormField key={name} field={field} value={values[name]} error={errors[name]} onChange={setField} onValidate={validatePan} />
+                    return <FormField key={name} field={field} value={field.parts ? values : values[name]} error={errors[name]} onChange={setField} onValidate={validatePan} />
                   })}
                 </div>
               ))}
             </div>
           ) : module === 'corporate' && activeTab === 1 ? (
             <section className="remaining-tab-panel">
-              <FieldRows
-                rows={[[ 'customerNo', 'corporateName', null ]]}
-                fields={corporateContextFields}
-                values={values}
-                errors={errors}
-                onChange={setField}
-                onValidate={validatePan}
-                className="remaining-customer-context remaining-two-column-fields"
-              />
+              <div className="remaining-document-toolbar">
+                <button
+                  className="small-action-button add-button"
+                  type="button"
+                  onClick={() => setRelatedPartyRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+                >
+                  Add Row
+                </button>
+              </div>
+              <div className="table-scroll">
+                <table className="facility-table remaining-related-table">
+                  <thead>
+                    <tr>
+                      <th>Sr</th>
+                      <th>Name Type</th>
+                      <th>Customer No</th>
+                      <th>Title</th>
+                      <th>Name</th>
+                      <th>Designation</th>
+                      <th>Shareholding %</th>
+                      <th>Beneficial Ownership</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {relatedPartyRows.map((row, index) => (
+                      <tr key={row.id}>
+                        <td>{index + 1}</td>
+                        <td><input className="table-input" aria-label={`Name Type, row ${index + 1}`} value={row.nameType ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, nameType: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Customer No, row ${index + 1}`} value={row.customerNo ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, customerNo: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Title, row ${index + 1}`} value={row.title ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, title: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Name, row ${index + 1}`} value={row.name ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, name: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Designation, row ${index + 1}`} value={row.designation ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, designation: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Shareholding %, row ${index + 1}`} type="number" min="0" max="100" step="0.01" value={row.shareholding ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, shareholding: e.target.value } : r))} /></td>
+                        <td><input className="table-input" aria-label={`Beneficial Ownership, row ${index + 1}`} value={row.beneficialOwnership ?? ''} onChange={(e) => setRelatedPartyRows((c) => c.map((r) => r.id === row.id ? { ...r, beneficialOwnership: e.target.value } : r))} /></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : module === 'corporate' && activeTab === 2 ? (
+            <section className="remaining-tab-panel">
               <FieldRows
                 rows={[
-                  ['kycRating', 'pepIndicator'],
-                  ['kycDate', 'ckycNo'],
+                  ['kycRating', 'ckycNo'],
+                  ['ckycGenerationDate', 'ckycFileGeneratedDate'],
                   ['amlRating', 'nextKycReviewDate'],
-                  ['riskProfileExpiryDate', 'ckycStatus'],
-                  ['kycCompliantIndicator', null],
+                  ['ckycStatus', 'riskProfileExpiryDate'],
+                  ['pepIndicator', 'kycCompliantIndicator'],
+                  ['secondaryAmlRating', 'secondaryNextKycReviewDate'],
+                  ['amlRatingDate', 'secondaryRiskProfileExpiryDate'],
                 ]}
                 fields={corporateKycFields}
                 values={values}
@@ -762,7 +881,7 @@ function RemainingCustomerPages({
                 className="remaining-two-column-fields"
               />
             </section>
-          ) : module === 'corporate' && activeTab === 2 ? (
+          ) : module === 'corporate' && activeTab === 3 ? (
             <>
               <FieldRows
                 rows={[[ 'customerNo', 'corporateName', null ]]}
@@ -776,11 +895,10 @@ function RemainingCustomerPages({
               <section className="facility-section remaining-tab-panel">
                 <div className="remaining-document-toolbar">
                   <button className="small-action-button add-button" type="button" onClick={addFacilityRow}>Add Facility Details</button>
-                  <button className="small-action-button remove-button" type="button" onClick={removeSelectedFacility} disabled={!facilityRows.length}>Remove Selected Facility</button>
                 </div>
                 <div className="table-scroll">
-                  <table className="facility-table">
-                    <thead><tr><th>Sr</th><th>Particulars</th><th>Upto Amount (Rs.)</th><th>Remarks</th></tr></thead>
+                  <table className="facility-table facility-table-compact">
+                    <thead><tr><th>Sr</th><th>Particulars</th><th>Upto Amount (Rs.)</th></tr></thead>
                     <tbody>
                       {facilityRows.map((row, index) => (
                         <tr
@@ -790,8 +908,7 @@ function RemainingCustomerPages({
                         >
                           <td>{index + 1}</td>
                           <td><input className="table-input" aria-label={`Particulars, facility ${index + 1}`} value={row.name ?? ''} onChange={(event) => updateFacility(row.id, 'name', event.target.value)} /></td>
-                          <td><input className="table-input" aria-label={`Upto Amount, facility ${index + 1}`} type="number" min="0" step="0.01" value={row.amount ?? ''} onChange={(event) => updateFacility(row.id, 'amount', event.target.value)} /></td>
-                          <td><input className="table-input" aria-label={`Remarks, facility ${index + 1}`} value={row.remarks ?? ''} onChange={(event) => updateFacility(row.id, 'remarks', event.target.value)} /></td>
+                          <td><input className="table-input amount-input" aria-label={`Upto Amount, facility ${index + 1}`} type="number" min="0" step="0.01" value={row.amount ?? ''} onChange={(event) => updateFacility(row.id, 'amount', event.target.value)} /></td>
                         </tr>
                       ))}
                     </tbody>
@@ -799,7 +916,7 @@ function RemainingCustomerPages({
                 </div>
               </section>
             </>
-          ) : module === 'corporate' && activeTab === 3 ? (
+          ) : module === 'corporate' && activeTab === 4 ? (
             <>
               <FieldRows
                 rows={[[ 'customerNo', 'corporateName', null ]]}
@@ -878,7 +995,7 @@ function RemainingCustomerPages({
                 )}
               </section>
             </>
-          ) : module === 'corporate' && activeTab === 5 ? (
+          ) : module === 'corporate' && activeTab === 6 ? (
             <section className="remaining-tab-panel">
               <FieldRows
                 rows={[[ 'customerNo', 'corporateName', null ]]}

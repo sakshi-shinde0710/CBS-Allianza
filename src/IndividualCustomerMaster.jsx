@@ -88,14 +88,19 @@ const basicRows = [
 
 const kycFields = [
   { name: 'kycRating', label: 'KYC Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
-  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'] },
+  { name: 'ckycGenerationDate', label: 'CKYC Generation Date', type: 'date' },
   { name: 'amlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
   { name: 'ckycStatus', label: 'CKYC Status', type: 'select', options: ['Not Registered', 'Registered', 'Pending'] },
+  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'] },
+  { name: 'secondaryAmlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'amlRatingDate', label: 'AML Rating Date', type: 'date' },
   { name: 'ckycNo', label: 'CKYC No', type: 'digits', maxLength: 14 },
-  { name: 'kycDate', label: 'KYC Date', type: 'date' },
+  { name: 'ckycFileGeneratedDate', label: 'CKYC File Generated Date', type: 'date' },
   { name: 'nextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
   { name: 'riskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
   { name: 'kycCompliant', label: 'KYC Compliant Indicator', type: 'select', options: ['Yes', 'No'] },
+  { name: 'secondaryNextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
+  { name: 'secondaryRiskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
 ]
 
 const facilityContext = contextFields
@@ -188,8 +193,11 @@ export function BankingHeader({
       { label: 'Share Module', searchText: 'share module share' },
       { label: 'Parameters Module', searchText: 'parameters module parameters' },
       { label: 'Bank Module', searchText: 'bank module bank' },
+      { label: 'Locker Module', searchText: 'locker module locker' },
       { label: 'Transaction Module', searchText: 'transaction module transaction' },
       { label: 'Loan Module', searchText: 'loan module loan' },
+      { label: 'Account Module', searchText: 'account module account' },
+      { label: 'Charges Module', searchText: 'charges module charges tax code' },
     ]
 
     const matchingModules = moduleSearchOptions.filter(
@@ -909,13 +917,10 @@ export default function IndividualCustomerMaster({
 
     if (index === 1) {
       return (
-        <>
-          {renderCustomerContext()}
-          <div className="kyc-columns">
-            {renderPageFields(kycFields.slice(0, 4))}
-            {renderPageFields(kycFields.slice(4))}
-          </div>
-        </>
+        <div className="kyc-columns">
+          {renderPageFields(kycFields.slice(0, 7))}
+          {renderPageFields(kycFields.slice(7))}
+        </div>
       )
     }
 
@@ -946,6 +951,15 @@ export default function IndividualCustomerMaster({
           {renderCustomerContext()}
           <div className="networth-content">
             {renderPageFields(topFields, 'field-grid networth-entry-grid')}
+            <div className="networth-table-toolbar">
+              <button
+                className="small-action-button add-button"
+                type="button"
+                onClick={() => setAssetRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+              >
+                + Add Row
+              </button>
+            </div>
             <div className="table-scroll">
               <table className="networth-table asset-table">
                 <thead><tr><th>Sr</th><th>Asset Description</th><th>Value as on Date</th><th>Edit</th><th>Delete</th></tr></thead>
@@ -973,6 +987,15 @@ export default function IndividualCustomerMaster({
                   ))}
                 </tbody>
               </table>
+            </div>
+            <div className="networth-table-toolbar">
+              <button
+                className="small-action-button add-button"
+                type="button"
+                onClick={() => setLoanRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+              >
+                + Add Row
+              </button>
             </div>
             <div className="table-scroll">
               <table className="networth-table loan-table">
@@ -1055,52 +1078,51 @@ export default function IndividualCustomerMaster({
                   <button className="small-action-button add-button" type="button" onClick={addFacility}>+ Add</button>
                 </div>
                 <div className="table-scroll">
-                  <table className="facility-table">
-                    <thead><tr><th>Sr</th><th>Particulars</th><th>Upto Amount (Rs.)</th><th>Remarks</th><th>View</th><th>Edit</th><th>Delete</th></tr></thead>
+                  <table className="facility-table facility-table-compact">
+                    <thead><tr><th>Sr</th><th>Particulars</th><th>Upto Amount (Rs.)</th></tr></thead>
                     <tbody>
                       {facilities.map((facility, index) => (
                         <tr key={facility.id}>
                           <td>{index + 1}</td>
                           <td>
-                            {editingFacility?.id === facility.id ? (
-                              <input
-                                className="table-input"
-                                aria-label={`${facility.name || 'New facility'} particulars`}
-                                value={editingFacility.name}
-                                aria-invalid={errors[`facility-${facility.id}`] === 'Particulars are required.'}
-                                onChange={(event) => {
-                                  const updated = { ...editingFacility, name: event.target.value }
-                                  setEditingFacility(updated)
-                                  setErrors((current) => {
-                                    const next = { ...current }
-                                    delete next[`facility-${facility.id}`]
-                                    return next
-                                  })
-                                }}
-                              />
-                            ) : facility.name}
-                            {errors[`facility-${facility.id}`] === 'Particulars are required.' && <span className="field-error table-error">{errors[`facility-${facility.id}`]}</span>}
-                          </td>
-                          <td>
-                            {editingFacility?.id === facility.id ? (
-                              <input className="table-input amount-input" aria-label={`${facility.name || 'New facility'} upto amount`} type="number" min="0" step="0.01" value={editingFacility.amount} onChange={(event) => {
-                                const updated = { ...editingFacility, amount: event.target.value }
-                                setEditingFacility(updated)
+                            <input
+                              className="table-input"
+                              aria-label={`${facility.name || 'New facility'} particulars`}
+                              value={facility.name ?? ''}
+                              aria-invalid={errors[`facility-${facility.id}`] === 'Particulars are required.'}
+                              onChange={(event) => {
+                                const val = event.target.value
+                                setFacilities((current) => current.map((f) => f.id === facility.id ? { ...f, name: val } : f))
                                 setErrors((current) => {
                                   const next = { ...current }
                                   delete next[`facility-${facility.id}`]
                                   return next
                                 })
-                              }} aria-invalid={errors[`facility-${facility.id}`] === 'Amount must be a non-negative number.'} />
-                            ) : facility.amount || '—'}
+                              }}
+                            />
+                            {errors[`facility-${facility.id}`] === 'Particulars are required.' && <span className="field-error table-error">{errors[`facility-${facility.id}`]}</span>}
+                          </td>
+                          <td>
+                            <input
+                              className="table-input amount-input"
+                              aria-label={`${facility.name || 'New facility'} upto amount`}
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={facility.amount ?? ''}
+                              aria-invalid={errors[`facility-${facility.id}`] === 'Amount must be a non-negative number.'}
+                              onChange={(event) => {
+                                const val = event.target.value
+                                setFacilities((current) => current.map((f) => f.id === facility.id ? { ...f, amount: val } : f))
+                                setErrors((current) => {
+                                  const next = { ...current }
+                                  delete next[`facility-${facility.id}`]
+                                  return next
+                                })
+                              }}
+                            />
                             {errors[`facility-${facility.id}`] === 'Amount must be a non-negative number.' && <span className="field-error table-error">{errors[`facility-${facility.id}`]}</span>}
                           </td>
-                          <td>{editingFacility?.id === facility.id ? <input className="table-input" aria-label={`${facility.name || 'New facility'} remarks`} value={editingFacility.remarks} onChange={(event) => setEditingFacility({ ...editingFacility, remarks: event.target.value })} /> : facility.remarks || '—'}</td>
-                          <td><button className="row-action" type="button" onClick={() => setViewFacility(facility)}>View</button></td>
-                          <td>{editingFacility?.id === facility.id ? <button className="row-action" type="button" onClick={saveFacility}>Save</button> : <button className="row-action" type="button" onClick={() => setEditingFacility({ ...facility })}>Edit</button>}</td>
-                          <td><button className="row-action delete-action" type="button" onClick={() => {
-                            if (window.confirm(`Remove the ${facility.name || 'new'} facility row?`)) removeFacility(facility.id)
-                          }}>Delete</button></td>
                         </tr>
                       ))}
                     </tbody>
@@ -1145,10 +1167,9 @@ export default function IndividualCustomerMaster({
                         </div>
                       </section>
                     ))}
-                    <div className="page-local-actions">
+                    <div className="page-local-actions address-local-actions">
                       <button className="action-button" type="button" onClick={submitCurrentPage}>Submit</button>
                       <button className="action-button secondary" type="button" onClick={clearCurrentPage}>Clear</button>
-                      <button className="small-action-button add-button" type="button" onClick={addAddress}>+ Add</button>
                     </div>
                   </div>
                 ) : (

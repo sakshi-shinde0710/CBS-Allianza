@@ -455,4 +455,31 @@
   .remaining-page .phone-mail-grid .field > input[name='personalMailId'] {
     max-width: 172px; /* 1.79in */
   }
+
+  .remaining-page .field-multipart .name-parts {
+    max-width: 430px;
+  }
+
+  .remaining-page .field-multipart .corp-two-part {
+    max-width: 458px;
+  }
+
+  .remaining-page .field-multipart .corp-two-part input {
+    flex: 1 1 auto;
+    max-width: 412px;
+  }
+
+  .remaining-page .remaining-corporate-row:nth-child(3) .field:first-child {
+    grid-column: auto;
+  }
+}
+
+.remaining-related-table th:nth-child(4),
+.remaining-related-table td:nth-child(4) {
+  width: 64px;
+}
+
+.remaining-related-table th:nth-child(5),
+.remaining-related-table td:nth-child(5) {
+  width: 24%;
 }
