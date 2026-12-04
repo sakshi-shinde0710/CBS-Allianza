@@ -123,8 +123,10 @@
 
 .deposit-field label {
   overflow-wrap: anywhere;
-  font-family: Arial, sans-serif;
-  font-size: 11px;
+  color: #173d66;
+  font-family: Inter, Poppins, 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .deposit-field .required-mark {
@@ -263,6 +265,10 @@
 
 .deposit-page .deposit-record-table th {
   line-height: 1.25;
+  background: #dcebfa;
+  color: #173d66;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .deposit-page .deposit-record-table .table-input {
