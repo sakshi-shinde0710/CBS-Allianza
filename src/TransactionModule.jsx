@@ -176,6 +176,52 @@ export default function TransactionModule({
     </div>
   )
 
+  const submitCashPaymentForm = () => {
+    if (!cpForm.accNo.trim()) {
+      setCreateNewError('Account No is required.')
+      return
+    }
+    if (!cpForm.postDate.trim()) {
+      setCreateNewError('Post Date is required.')
+      return
+    }
+    const amtNum = Number(cpForm.amount)
+    if (!cpForm.amount.trim() || Number.isNaN(amtNum) || amtNum <= 0) {
+      setCreateNewError('Please enter a valid Amount greater than 0.')
+      return
+    }
+
+    const formattedAccountNo =
+      [cpForm.accBr.trim(), cpForm.accGl.trim(), cpForm.accNo.trim()].filter(Boolean).join('-') ||
+      cpForm.accNo.trim()
+
+    setOverviewRows((prev) => {
+      const nextRecord = {
+        id: Date.now(),
+        date: cpForm.postDate.trim(),
+        setNo: cpForm.batch.trim(),
+        scrollNo: cpForm.scroll.trim(),
+        accountNo: formattedAccountNo,
+        accountName: cpForm.accName.trim(),
+        instrumentNo: cpForm.instNo.trim(),
+        drCr: cpForm.activity.startsWith('CR') ? 'CR' : 'DR',
+        amount: amtNum.toFixed(2),
+        particulars: cpForm.narrationDesc.trim() || cpForm.activity,
+      }
+      const firstEmptyIdx = prev.findIndex(
+        (r) => !r.date && !r.accountNo && !r.amount && !r.accountName && !r.particulars
+      )
+      if (firstEmptyIdx >= 0) {
+        return prev.map((r, idx) => (idx === firstEmptyIdx ? { ...nextRecord, id: r.id } : r))
+      }
+      return [...prev, { ...nextRecord, id: prev.length + 1 }]
+    })
+
+    setCreateNewError('')
+    setShowCreateNewForm(false)
+    handleAction('Cash Payment / Receipt Submitted')
+  }
+
   // Transaction Page 1: Transaction Module Overview (CASH / TRANSFER / CLEARING + Ledger Table)
   if (page === 'txn-landing') {
     const overviewCards = [
@@ -398,52 +444,6 @@ export default function TransactionModule({
         </section>
       </main>
     )
-  }
-
-  const submitCashPaymentForm = () => {
-    if (!cpForm.accNo.trim()) {
-      setCreateNewError('Account No is required.')
-      return
-    }
-    if (!cpForm.postDate.trim()) {
-      setCreateNewError('Post Date is required.')
-      return
-    }
-    const amtNum = Number(cpForm.amount)
-    if (!cpForm.amount.trim() || Number.isNaN(amtNum) || amtNum <= 0) {
-      setCreateNewError('Please enter a valid Amount greater than 0.')
-      return
-    }
-
-    const formattedAccountNo =
-      [cpForm.accBr.trim(), cpForm.accGl.trim(), cpForm.accNo.trim()].filter(Boolean).join('-') ||
-      cpForm.accNo.trim()
-
-    setOverviewRows((prev) => {
-      const nextRecord = {
-        id: Date.now(),
-        date: cpForm.postDate.trim(),
-        setNo: cpForm.batch.trim(),
-        scrollNo: cpForm.scroll.trim(),
-        accountNo: formattedAccountNo,
-        accountName: cpForm.accName.trim(),
-        instrumentNo: cpForm.instNo.trim(),
-        drCr: cpForm.activity.startsWith('CR') ? 'CR' : 'DR',
-        amount: amtNum.toFixed(2),
-        particulars: cpForm.narrationDesc.trim() || cpForm.activity,
-      }
-      const firstEmptyIdx = prev.findIndex(
-        (r) => !r.date && !r.accountNo && !r.amount && !r.accountName && !r.particulars
-      )
-      if (firstEmptyIdx >= 0) {
-        return prev.map((r, idx) => (idx === firstEmptyIdx ? { ...nextRecord, id: r.id } : r))
-      }
-      return [...prev, { ...nextRecord, id: prev.length + 1 }]
-    })
-
-    setCreateNewError('')
-    setShowCreateNewForm(false)
-    handleAction('Cash Payment / Receipt Submitted')
   }
 
   function renderCashPaymentReceiptScreen({ isCreateNewMode }) {

@@ -603,7 +603,7 @@ export default function IndividualCustomerMaster({
     const section = BASIC_KEY_SET.has(name) ? 'basic' : TAB_SECTIONS[activeTab]
     // Customer No only picks which customer to load; it is not an edit.
     if (section && name !== 'customerNo') markDirty(section)
-    const updatedErrors = validatePage(activeTab, nextValues, facilities, addressRows, assetRows, loanRows)
+    const updatedErrors = validatePage(activeTab, nextValues, facilities, addressRows, assetRows, loanRows, operationMode)
     const pageFields = new Set(fieldGroups[activeTab]?.flatMap((group) =>
       group.fields.flatMap((field) => [field.name, ...(field.parts || [])]),
     ) || [])
@@ -620,7 +620,7 @@ export default function IndividualCustomerMaster({
   }
 
   const validateField = (name) => {
-    const fieldErrors = validatePage(activeTab, values, facilities, addressRows, assetRows, loanRows)
+    const fieldErrors = validatePage(activeTab, values, facilities, addressRows, assetRows, loanRows, operationMode)
     setErrors((current) => {
       const next = { ...current }
       if (fieldErrors[name]) next[name] = fieldErrors[name]
@@ -630,7 +630,7 @@ export default function IndividualCustomerMaster({
   }
 
   const validateIdentityFormat = (name) => {
-    const fieldErrors = validatePage(0, values, facilities, addressRows, assetRows, loanRows)
+    const fieldErrors = validatePage(0, values, facilities, addressRows, assetRows, loanRows, operationMode)
     if (fieldErrors[name]) {
       setErrors((current) => ({ ...current, [name]: fieldErrors[name] }))
       setNotice(fieldErrors[name])
@@ -787,21 +787,6 @@ export default function IndividualCustomerMaster({
     const fail = (error, mapKey = (key) => key) => {
       if (error instanceof ApiError) {
         error.fieldErrors = Object.fromEntries(Object.entries(error.errors).map(([key, message]) => [mapKey(key), message]))
-  const validateAll = () => {
-    const combinedErrors = {}
-    tabs.forEach((_, index) => Object.assign(combinedErrors, validatePage(index, values, facilities, addressRows, assetRows, loanRows, operationMode)))
-    Object.entries(documentErrors).forEach(([id, message]) => {
-      combinedErrors[`document-${id}`] = message
-    })
-    setErrors(combinedErrors)
-    if (Object.keys(combinedErrors).length) {
-      const firstInvalidTab = tabs.findIndex((_, index) =>
-        Object.keys(validatePage(index, values, facilities, addressRows, assetRows, loanRows, operationMode)).length > 0 ||
-        (index === 7 && Object.keys(documentErrors).length > 0),
-      )
-      if (firstInvalidTab === 3) {
-        const hasAddressEntryError = Object.keys(combinedErrors).some((key) => key.startsWith('address-'))
-        setAddressSubtab(hasAddressEntryError ? 'address' : 'phone')
       }
       error.section = section
       throw error
@@ -1069,7 +1054,7 @@ export default function IndividualCustomerMaster({
     )
     setAddressRows(updatedRows)
     markDirty('addresses')
-    const addressErrors = validatePage(3, values, facilities, updatedRows, assetRows, loanRows)
+    const addressErrors = validatePage(3, values, facilities, updatedRows, assetRows, loanRows, operationMode)
     setErrors((current) => {
       const next = { ...current }
       Object.keys(next).filter((key) => key.startsWith(`address-${id}-`)).forEach((key) => delete next[key])
@@ -1081,7 +1066,7 @@ export default function IndividualCustomerMaster({
   }
 
   const validateAddressField = (id) => {
-    const addressErrors = validatePage(3, values, facilities, addressRows, assetRows, loanRows)
+    const addressErrors = validatePage(3, values, facilities, addressRows, assetRows, loanRows, operationMode)
     setErrors((current) => {
       const next = { ...current }
       Object.keys(next).filter((key) => key.startsWith(`address-${id}-`)).forEach((key) => delete next[key])

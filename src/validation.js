@@ -79,9 +79,6 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
   }
 
   if (pageIndex === 0) {
-    required('homeBranch', 'Home Branch')
-    if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
-      errors.kycName = 'KYC Name is required.'
     if (operationMode === 'Create') {
       if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
         errors.kycName = 'Customer Name is required.'
@@ -135,8 +132,6 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
       .some((value) => value && !isValidName(value))) {
       errors.kycName = 'Use letters, spaces, apostrophes, hyphens, or periods only.'
     }
-    required('kycDate', 'KYC date')
-    required('nextKycReviewDate', 'Next KYC review date')
     date('customerOpenDate', 'Customer open date', true)
     date('kycDate', 'KYC date', true)
     date('nextKycReviewDate', 'Next KYC review date')
