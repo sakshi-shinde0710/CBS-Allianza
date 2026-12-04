@@ -483,3 +483,11 @@
 .remaining-related-table td:nth-child(5) {
   width: 24%;
 }
+
+/* Header fields filled by Load on the KYC / TDS / Signature screens (not editable there). */
+.field input[readonly],
+.field select:disabled {
+  background: #eaf1f6;
+  border-color: #a9bdca;
+  color: #4d5f6b;
+}

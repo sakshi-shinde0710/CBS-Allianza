@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { calculateAge, validatePage } from './validation.js'
+import { ApiError, customerApi, describeDuplicates, hasContent, toFormValues, useLookups } from './api/cbsApi.js'
 import { allSubmodules, customerNavigationGroups } from './customerNavigation.js'
 import './IndividualCustomerMaster.css'
 
@@ -31,7 +32,7 @@ const customerOpenDateField = {
 const contextFields = [kycNameField, customerOpenDateField]
 
 const basicFields = [
-  { name: 'customerNo', label: 'Customer No', type: 'digits' },
+  { name: 'customerNo', label: 'Customer No', type: 'digits', action: 'Load' },
   { name: 'homeBranch', label: 'Home Branch' },
   { name: 'groupCustomerNo', label: 'Group Customer No', type: 'digits' },
   kycNameField,
@@ -41,31 +42,31 @@ const basicFields = [
   { name: 'placeOfBirth', label: 'Place of Birth' },
   { name: 'pan', label: 'PAN Card', maxLength: 10, action: 'Validate' },
   { name: 'aadhaar', label: 'Aadhar Card', type: 'digits', maxLength: 12, action: 'Validate' },
-  { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Individual', 'Sole Proprietor'] },
-  { name: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'] },
-  { name: 'maritalStatus', label: 'Marital Status', type: 'select', options: ['Single', 'Married', 'Widowed', 'Divorced'] },
-  { name: 'physicalStatus', label: 'Physical Status', type: 'select', options: ['Normal', 'Visually Impaired', 'Hearing Impaired', 'Other'] },
-  { name: 'religion', label: 'Religion', type: 'select', options: ['Hindu', 'Muslim', 'Christian', 'Sikh', 'Buddhist', 'Jain', 'Other'] },
+  { name: 'customerType', label: 'Customer Type', type: 'select', options: ['Individual', 'Proprietary'], lookup: 'CUSTOMER_TYPE', lookupFilter: ['Individual', 'Proprietary'] },
+  { name: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'], lookup: 'GENDER' },
+  { name: 'maritalStatus', label: 'Marital Status', type: 'select', options: ['Single', 'Married', 'Widowed', 'Divorced'], lookup: 'MARITAL_STATUS' },
+  { name: 'physicalStatus', label: 'Physical Status', type: 'select', options: ['Normal', 'Visually Impaired', 'Hearing Impaired', 'Other'], lookup: 'PHYSICAL_STATUS' },
+  { name: 'religion', label: 'Religion', type: 'select', options: ['Hindu', 'Muslim', 'Christian', 'Sikh', 'Buddhist', 'Jain', 'Other'], lookup: 'RELIGION' },
   { name: 'caste', label: 'Caste' },
   { name: 'scCategory', label: 'SC Category', type: 'select', options: ['Yes', 'No'] },
-  { name: 'minorIndicator', label: 'Minor Indicator', type: 'select', options: ['Yes', 'No'] },
+  { name: 'minorIndicator', label: 'Minor Indicator', type: 'readonly' },
   { name: 'fatherName', label: 'Father’s Name', parts: ['fatherTitle', 'fatherFirstName', 'fatherMiddleName', 'fatherLastName'], titleOptions: true },
   { name: 'motherName', label: 'Mother’s Name', parts: ['motherTitle', 'motherFirstName', 'motherMiddleName', 'motherLastName'], titleOptions: true },
-  { name: 'minorTurnedMajorOn', label: 'Minor turned Major on', type: 'date' },
-  { name: 'resident', label: 'Resident', type: 'select', options: ['Yes', 'No'] },
-  { name: 'residentialStatus', label: 'Residential Status', type: 'select', options: ['Resident Individual', 'Non-Resident Indian', 'Foreign National'] },
+  { name: 'minorTurnedMajorOn', label: 'Minor turned Major on', type: 'readonly' },
+  { name: 'resident', label: 'Resident', type: 'readonly' },
+  { name: 'residentialStatus', label: 'Residential Status', type: 'select', options: ['Resident Individual', 'Non-Resident Indian', 'Foreign National'], lookup: 'RESIDENTIAL_STATUS' },
   { name: 'passportNo', label: 'Passport No' },
   { name: 'passportIssueDate', label: 'Issue Date', type: 'date' },
   { name: 'passportExpiryDate', label: 'Expiry Date', type: 'date' },
-  { name: 'seniorCitizen', label: 'Sr. Citizen', type: 'select', options: ['Yes', 'No'] },
-  { name: 'staffIndicator', label: 'Staff Indicator', type: 'select', options: ['Yes', 'No'] },
+  { name: 'seniorCitizen', label: 'Sr. Citizen', type: 'readonly' },
+  { name: 'staffIndicator', label: 'Staff Indicator', type: 'readonly' },
   { name: 'employeeId', label: 'Employee ID' },
   { name: 'noOfChildren', label: 'No of Children', type: 'digits' },
   { name: 'spouseName', label: 'Spouse Name', parts: ['spouseTitle', 'spouseFirstName', 'spouseMiddleName', 'spouseLastName'], titleOptions: true },
   { name: 'dependents', label: 'No of Dependents', type: 'digits' },
-  { name: 'educationQualification', label: 'Education Qualification', type: 'select', options: ['Primary', 'Secondary', 'Graduate', 'Post Graduate', 'Other'] },
-  { name: 'nationality', label: 'Nationality', type: 'select', options: ['Indian', 'Other'] },
-  { name: 'customerStatus', label: 'Customer Status', type: 'select', options: ['Active', 'Inactive', 'Prospect'] },
+  { name: 'educationQualification', label: 'Education Qualification', type: 'select', options: ['Primary', 'Secondary', 'Graduate', 'Post Graduate', 'Other'], lookup: 'EDUCATION' },
+  { name: 'nationality', label: 'Nationality', type: 'select', options: ['Indian', 'Other'], lookup: 'NATIONALITY' },
+  { name: 'customerStatus', label: 'Customer Status', type: 'select', options: ['Active', 'Inactive', 'Prospect'], lookup: 'CUSTOMER_STATUS' },
   { name: 'tdsFlag', label: 'TDS Flag', type: 'select', options: ['Yes', 'No'] },
   { name: 'form121SubmissionDate', label: 'Form 121 Submission Date', type: 'date' },
 ]
@@ -87,26 +88,24 @@ const basicRows = [
 ]
 
 const kycFields = [
-  { name: 'kycRating', label: 'KYC Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'kycDate', label: 'KYC Date', type: 'date' },
+  { name: 'kycRating', label: 'KYC Rating', type: 'select', options: ['Low', 'Medium', 'High'], lookup: 'RISK_RATING' },
   { name: 'ckycGenerationDate', label: 'CKYC Generation Date', type: 'date' },
-  { name: 'amlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
-  { name: 'ckycStatus', label: 'CKYC Status', type: 'select', options: ['Not Registered', 'Registered', 'Pending'] },
-  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'] },
-  { name: 'secondaryAmlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'] },
+  { name: 'amlRating', label: 'AML Rating', type: 'select', options: ['Low', 'Medium', 'High'], lookup: 'RISK_RATING' },
+  { name: 'ckycStatus', label: 'CKYC Status', type: 'select', options: ['Not Registered', 'Registered', 'Pending'], lookup: 'CKYC_STATUS' },
+  { name: 'pepIndicator', label: 'PEP Indicator', type: 'select', options: ['No', 'Yes', 'Related to PEP'], lookup: 'PEP_INDICATOR' },
   { name: 'amlRatingDate', label: 'AML Rating Date', type: 'date' },
   { name: 'ckycNo', label: 'CKYC No', type: 'digits', maxLength: 14 },
   { name: 'ckycFileGeneratedDate', label: 'CKYC File Generated Date', type: 'date' },
   { name: 'nextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
   { name: 'riskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
   { name: 'kycCompliant', label: 'KYC Compliant Indicator', type: 'select', options: ['Yes', 'No'] },
-  { name: 'secondaryNextKycReviewDate', label: 'Next KYC Review Date', type: 'date' },
-  { name: 'secondaryRiskProfileExpiryDate', label: 'Risk Profile Expiry Date', type: 'date' },
 ]
 
 const facilityContext = contextFields
 
 const addressFields = [
-  { name: 'addressType', label: 'Address Type', type: 'select', options: ['Residential', 'Permanent', 'Communication', 'Office'] },
+  { name: 'addressType', label: 'Address Type', type: 'select', options: ['Residential', 'Permanent', 'Communication', 'Office'], lookup: 'ADDRESS_TYPE' },
   { name: 'addressValidFrom', label: 'Address Valid from', type: 'date' },
   { name: 'addressNoOfYears', label: 'No of yrs', type: 'digits' },
   { name: 'flatHouseNo', label: 'Flat / House No' },
@@ -116,7 +115,7 @@ const addressFields = [
   { name: 'city', label: 'City' },
   { name: 'state', label: 'State' },
   { name: 'pinCode', label: 'PinCode', type: 'digits', maxLength: 6, inputMode: 'numeric' },
-  { name: 'country', label: 'Country', type: 'select', options: ['India', 'Other'] },
+  { name: 'country', label: 'Country', type: 'select', options: ['India', 'Other'], lookup: 'COUNTRY' },
 ]
 
 const phoneFields = [
@@ -138,7 +137,7 @@ const employmentFields = [
 ]
 
 const networthFields = [
-  { name: 'networthDesignation', label: 'Designation' },
+  { name: 'networthDesignation', label: 'Designation', type: 'readonly' },
   { name: 'grossIncome', label: 'Gross Income', type: 'number', min: 0, step: '0.01' },
   { name: 'netIncome', label: 'Net Income', type: 'number', min: 0, step: '0.01' },
   { name: 'sourceOfIncome', label: 'Source of Income' },
@@ -149,12 +148,12 @@ const networthFields = [
 ]
 
 const fatcaFields = [
-  { name: 'countryOfBirth', label: 'Country of Birth', type: 'select', options: ['India', 'Other'] },
+  { name: 'countryOfBirth', label: 'Country of Birth', type: 'select', options: ['India', 'Other'], lookup: 'COUNTRY' },
   { name: 'placeOfBirthFatca', label: 'Place of Birth' },
-  { name: 'fatcaNationality', label: 'Nationality', type: 'select', options: ['Indian', 'Other'] },
+  { name: 'fatcaNationality', label: 'Nationality', type: 'select', options: ['Indian', 'Other'], lookup: 'NATIONALITY' },
   { name: 'cityOfBirth', label: 'City of Birth' },
   { name: 'citizenship', label: 'Citizenship' },
-  { name: 'countryOfResidence', label: 'Country of Residence', type: 'select', options: ['India', 'Other'] },
+  { name: 'countryOfResidence', label: 'Country of Residence', type: 'select', options: ['India', 'Other'], lookup: 'COUNTRY' },
 ]
 
 const fieldGroups = [
@@ -167,6 +166,39 @@ const fieldGroups = [
   [{ fields: [...contextFields, ...fatcaFields] }],
   [{ fields: contextFields }],
 ]
+
+// ------------------------------------------------------------------ backend mapping
+
+const DERIVED_FIELDS = new Set(['age', 'minorIndicator', 'minorTurnedMajorOn', 'resident', 'seniorCitizen', 'staffIndicator'])
+const fieldKeys = (fields) => fields.flatMap((field) => field.parts || [field.name])
+const BASIC_KEYS = [...fieldKeys(basicFields.filter((field) => !DERIVED_FIELDS.has(field.name))), 'customerOpenDate']
+const BASIC_KEY_SET = new Set(BASIC_KEYS)
+const KYC_KEYS = fieldKeys(kycFields)
+const CONTACT_KEYS = fieldKeys(phoneFields)
+const EMPLOYMENT_KEYS = fieldKeys(employmentFields)
+const NETWORTH_KEYS = fieldKeys(networthFields).filter((key) => key !== 'networthDesignation')
+const FATCA_KEYS = fieldKeys(fatcaFields)
+const ADDRESS_KEYS = fieldKeys(addressFields).filter((key) => key !== 'addressNoOfYears')
+const DOCUMENT_KEYS = ['documentName', 'documentNumber', 'issueDate', 'placeOfIssue', 'expiryDate', 'remarks']
+const LOOKUP_TYPES = [...new Set(['TITLE', ...[...basicFields, ...kycFields, ...addressFields, ...fatcaFields]
+  .map((field) => field.lookup).filter(Boolean)])]
+
+// tab index -> section saved by its OK button (tab 3 saves addresses and contact)
+const TAB_SECTIONS = ['basic', 'kyc', 'facilities', 'contact', 'employment', 'networth', 'fatca', 'documents']
+const SECTION_TABS = {
+  basic: 0, kyc: 1, facilities: 2, addresses: 3, contact: 3, employment: 4, networth: 5, fatca: 6, documents: 7,
+}
+const SECTION_ORDER = ['basic', 'kyc', 'facilities', 'addresses', 'contact', 'employment', 'networth', 'fatca', 'documents']
+const SECTION_LABELS = {
+  basic: 'Basic Info', kyc: 'KYC Details', facilities: 'Facilities', addresses: 'Address', contact: 'Phone / Email',
+  employment: 'Employment Details', networth: 'Networth', fatca: 'Fatca Details', documents: 'Documents',
+}
+
+/** Backend field name -> the form field that shows its error (name parts share one message). */
+const basicErrorKey = (key) => {
+  const part = key.match(/^(kyc|father|mother|spouse)(Title|FirstName|MiddleName|LastName)$/)
+  return part ? `${part[1]}Name` : key
+}
 
 const createRows = (count) => Array.from({ length: count }, (_, index) => ({ id: index + 1 }))
 const createFacilityRows = () => []
@@ -352,7 +384,7 @@ function FormField({ field, value, error, onChange, onBlur, onAction, idPrefix =
               onBlur={() => onBlur(field.name)}
             >
               <option value=""> </option>
-              {['Mr.', 'Mrs.', 'Miss.', 'Ms.', 'Dr.'].map((title) => <option key={title} value={title}>{title}</option>)}
+              {(field.titleChoices || ['Mr.', 'Mrs.', 'Miss.', 'Ms.', 'Dr.']).map((title) => <option key={title} value={title}>{title}</option>)}
             </select>
           ) : (
             <input
@@ -487,20 +519,20 @@ function DocumentUpload({ rows, files, errors, onFieldChange, onChoose, onRemove
                       aria-describedby={errors[row.id] ? errorId : undefined}
                     />
                     {errors[row.id] && <span className="field-error document-error" id={errorId} role="alert">{errors[row.id]}</span>}
-                    {file && <span className="selected-file" title={file.name}>{file.name}</span>}
+                    {(file || row.fileName) && <span className="selected-file" title={file?.name || row.fileName}>{file?.name || row.fileName}</span>}
                   </td>
                   <td>
                     <button
                       className="row-action"
                       type="button"
-                      disabled={!file}
-                      onClick={() => window.open(previews[row.id], '_blank', 'noopener,noreferrer')}
+                      disabled={!file && !row.fileUrl}
+                      onClick={() => window.open(file ? previews[row.id] : customerApi.documentFileUrl(row.fileUrl), '_blank', 'noopener,noreferrer')}
                     >
                       View
                     </button>
                   </td>
                   <td>
-                    {file && <button className="text-button remove-button" type="button" onClick={() => {
+                    {(file || row.srNo || hasContent(row, ['documentName', 'documentNumber', 'remarks'])) && <button className="text-button remove-button" type="button" onClick={() => {
                       if (window.confirm('Are you sure you want to remove this document?')) onRemove(row.id)
                     }}>Remove</button>}
                   </td>
@@ -544,6 +576,15 @@ export default function IndividualCustomerMaster({
   const [files, setFiles] = useState({})
   const [documentErrors, setDocumentErrors] = useState({})
   const [notice, setNotice] = useState('')
+  const [customer, setCustomer] = useState(null)
+  const [dirty, setDirty] = useState(() => new Set())
+  const [deletedDocuments, setDeletedDocuments] = useState([])
+  const [signatureSrNos, setSignatureSrNos] = useState([])
+  const [busy, setBusy] = useState(false)
+  const lookups = useLookups(LOOKUP_TYPES)
+
+  const markDirty = (...sections) => setDirty((current) => new Set([...current, ...sections]))
+  const pick = (keys) => Object.fromEntries(keys.map((key) => [key, values[key]]))
 
   const selectTab = (index) => {
     setNotice('')
@@ -554,6 +595,9 @@ export default function IndividualCustomerMaster({
     const formattedValue = name === 'pan' ? value.toUpperCase() : value
     const nextValues = { ...values, [name]: formattedValue }
     setValues(nextValues)
+    const section = BASIC_KEY_SET.has(name) ? 'basic' : TAB_SECTIONS[activeTab]
+    // Customer No only picks which customer to load; it is not an edit.
+    if (section && name !== 'customerNo') markDirty(section)
     const updatedErrors = validatePage(activeTab, nextValues, facilities, addressRows, assetRows, loanRows)
     const pageFields = new Set(fieldGroups[activeTab]?.flatMap((group) =>
       group.fields.flatMap((field) => [field.name, ...(field.parts || [])]),
@@ -633,33 +677,276 @@ export default function IndividualCustomerMaster({
     return Object.keys(nextErrors).length === 0
   }
 
-  const validateCurrentSection = () => {
-    if (checkTab(activeTab)) setNotice(`${tabs[activeTab]} details are valid.`)
-    else setNotice('Please correct the highlighted fields.')
+  // ---------------------------------------------------------------- backend: load
+
+  const documentRowsFrom = (documents, excludedSrNos) => documents
+    .filter((document) => !excludedSrNos.includes(document.srNo))
+    .map((document, index) => ({ ...toFormValues(document), id: index + 1, srNo: document.srNo }))
+
+  const applyNetworth = (networth) => {
+    const { assets = [], loans = [], ...fields } = networth || {}
+    setValues((current) => ({ ...current, ...toFormValues(fields) }))
+    setAssetRows(assets.length ? assets.map((asset, index) => ({ ...toFormValues(asset), id: index + 1 })) : createRows(2))
+    setLoanRows(loans.length ? loans.map((loan, index) => ({ ...toFormValues(loan), id: index + 1 })) : createRows(2))
   }
 
-  const validateAll = () => {
-    const combinedErrors = {}
-    tabs.forEach((_, index) => Object.assign(combinedErrors, validatePage(index, values, facilities, addressRows, assetRows, loanRows)))
-    Object.entries(documentErrors).forEach(([id, message]) => {
-      combinedErrors[`document-${id}`] = message
+  const applyFacilities = (items) => {
+    setFacilities(items.map((item, index) => ({
+      id: index + 1, srNo: item.srNo, name: item.particulars, amount: toFormValues(item).uptoAmount, remarks: item.remarks ?? '',
+    })))
+    setNextFacilityId(items.length + 1)
+  }
+
+  const applyAddresses = (items) => {
+    setAddressRows(items.length ? items.map((item, index) => ({ ...toFormValues(item), id: index + 1 })) : [{ id: 1 }])
+    setNextAddressId(Math.max(items.length, 1) + 1)
+  }
+
+  const applyProfile = (profile) => {
+    setCustomer(profile.customer)
+    setValues({
+      ...toFormValues(profile.basic),
+      ...toFormValues(profile.kyc),
+      ...toFormValues(profile.contact),
+      ...toFormValues(profile.employment),
+      ...toFormValues(profile.fatca),
     })
-    setErrors(combinedErrors)
-    if (Object.keys(combinedErrors).length) {
-      const firstInvalidTab = tabs.findIndex((_, index) =>
-        Object.keys(validatePage(index, values, facilities, addressRows, assetRows, loanRows)).length > 0 ||
-        (index === 7 && Object.keys(documentErrors).length > 0),
-      )
-      if (firstInvalidTab === 3) {
-        const hasAddressEntryError = Object.keys(combinedErrors).some((key) => key.startsWith('address-'))
-        setAddressSubtab(hasAddressEntryError ? 'address' : 'phone')
-      }
-      selectTab(firstInvalidTab)
-      setNotice('Please correct the highlighted fields before submitting.')
+    applyNetworth(profile.networth)
+    applyFacilities(profile.facilities)
+    applyAddresses(profile.addresses)
+    const excluded = [profile.signaturePhoto?.photograph?.srNo, profile.signaturePhoto?.signature?.srNo].filter(Boolean)
+    setSignatureSrNos(excluded)
+    const rows = documentRowsFrom(profile.documents, excluded)
+    setDocumentRows(rows)
+    setNextDocumentId(rows.length + 1)
+    setFiles({})
+    setDocumentErrors({})
+    setDeletedDocuments([])
+    setErrors({})
+    setDirty(new Set())
+    setEditingAssetId(null)
+    setEditingLoanId(null)
+  }
+
+  const loadCustomer = async () => {
+    const customerNo = String(values.customerNo ?? '').trim()
+    if (!customerNo) {
+      setErrors((current) => ({ ...current, customerNo: 'Enter a Customer No to load.' }))
       return
     }
-    setNotice('All entered data passed client-side validation. No backend submission was performed.')
+    if (dirty.size && !window.confirm('Discard the unsaved changes on this form and load the customer?')) return
+    setBusy(true)
+    setNotice(`Loading customer ${customerNo}...`)
+    try {
+      const header = await customerApi.byCustomerNo(customerNo)
+      if (header.customerCategory !== 'INDIVIDUAL') {
+        setNotice(`Customer ${customerNo} is a corporate customer. Open it in Corporate Customer Master.`)
+        return
+      }
+      applyProfile(await customerApi.getIndividual(header.custId))
+      setNotice(`Customer ${customerNo} loaded.`)
+    } catch (error) {
+      if (error.status === 404) setErrors((current) => ({ ...current, customerNo: error.message }))
+      setNotice(error.message)
+    } finally {
+      setBusy(false)
+    }
   }
+
+  const handleFieldAction = (name) => (name === 'customerNo' ? loadCustomer() : validateIdentityFormat(name))
+
+  const duplicateCheck = async () => {
+    const fullName = [values.kycFirstName, values.kycMiddleName, values.kycLastName]
+      .map((part) => part?.trim()).filter(Boolean).join(' ')
+    const aadhaar = /^\d{12}$/.test(values.aadhaar || '') ? values.aadhaar : ''
+    if (!values.pan && !aadhaar && !values.passportNo && !(fullName && values.dateOfBirth)) {
+      setNotice('Enter PAN, Aadhaar, Passport No, or KYC Name with DOB to run the duplicate check.')
+      return
+    }
+    try {
+      const matches = await customerApi.duplicateCheck({
+        pan: values.pan, aadhaar, passportNo: values.passportNo, fullName,
+        dateOfBirth: values.dateOfBirth, excludeCustId: customer?.custId,
+      })
+      setNotice(describeDuplicates(matches))
+    } catch (error) {
+      setNotice(error.message)
+    }
+  }
+
+  // ---------------------------------------------------------------- backend: save
+
+  /** Saves one section; returns the customer header. Errors carry `fieldErrors` keyed like the form. */
+  const saveSection = async (section, header) => {
+    const custId = header?.custId
+    const fail = (error, mapKey = (key) => key) => {
+      if (error instanceof ApiError) {
+        error.fieldErrors = Object.fromEntries(Object.entries(error.errors).map(([key, message]) => [mapKey(key), message]))
+      }
+      error.section = section
+      throw error
+    }
+    const rowKey = (pattern, rows, toKey) => (key) => {
+      const match = key.match(pattern)
+      return match && rows[Number(match[1])] ? toKey(rows[Number(match[1])], match[2]) : key
+    }
+    try {
+      switch (section) {
+        case 'basic': {
+          const body = pick(BASIC_KEYS)
+          const result = custId
+            ? await customerApi.updateIndividualBasic(custId, body)
+            : await customerApi.getIndividualBasic((await customerApi.createIndividual(body)).custId)
+          setCustomer(result.customer)
+          setValues((current) => ({ ...current, ...toFormValues(result.data) }))
+          return result.customer
+        }
+        case 'kyc': {
+          const result = await customerApi.saveKyc(custId, pick(KYC_KEYS))
+          setValues((current) => ({ ...current, ...toFormValues(result.data) }))
+          return result.customer
+        }
+        case 'facilities': {
+          const sent = facilities.filter((row) => hasContent(row, ['name', 'amount', 'remarks']))
+          try {
+            const result = await customerApi.saveFacilities(custId,
+              sent.map((row) => ({ particulars: row.name, uptoAmount: row.amount, remarks: row.remarks })))
+            applyFacilities(result.data)
+            return result.customer
+          } catch (error) {
+            return fail(error, rowKey(/^facilities\[(\d+)\]/, sent, (row) => `facility-${row.id}`))
+          }
+        }
+        case 'addresses': {
+          const sent = addressRows.filter((row) => hasContent(row, ADDRESS_KEYS))
+          try {
+            const result = await customerApi.saveAddresses(custId, sent.map((row) => Object.fromEntries(
+              ADDRESS_KEYS.map((key) => [key, row[key]]))))
+            applyAddresses(result.data)
+            return result.customer
+          } catch (error) {
+            return fail(error, rowKey(/^addresses\[(\d+)\]\.(\w+)/, sent, (row, field) => `address-${row.id}-${field}`))
+          }
+        }
+        case 'contact': {
+          const result = await customerApi.saveContact(custId, pick(CONTACT_KEYS))
+          return result.customer
+        }
+        case 'employment': {
+          const result = await customerApi.saveEmployment(custId, pick(EMPLOYMENT_KEYS))
+          return result.customer
+        }
+        case 'networth': {
+          const assets = assetRows.filter((row) => hasContent(row, ['description', 'valueAsOfDate']))
+          const loans = loanRows.filter((row) => hasContent(row, ['bankName', 'loanType', 'loanAmount', 'emi']))
+          try {
+            const result = await customerApi.saveNetworth(custId, {
+              ...pick(NETWORTH_KEYS),
+              assets: assets.map(({ description, valueAsOfDate }) => ({ description, valueAsOfDate })),
+              loans: loans.map(({ bankName, loanType, loanAmount, emi }) => ({ bankName, loanType, loanAmount, emi })),
+            })
+            applyNetworth(result.data)
+            return result.customer
+          } catch (error) {
+            const assetKey = rowKey(/^assets\[(\d+)\]/, assets, (row) => `asset-${row.id}-valueAsOfDate`)
+            const loanKey = rowKey(/^loans\[(\d+)\]\.(\w+)/, loans, (row, field) => `loan-${row.id}-${field}`)
+            return fail(error, (key) => loanKey(assetKey(key)))
+          }
+        }
+        case 'fatca': {
+          const result = await customerApi.saveIndividualFatca(custId, pick(FATCA_KEYS))
+          setValues((current) => ({ ...current, ...toFormValues(result.data) }))
+          return result.customer
+        }
+        case 'documents': {
+          for (const srNo of deletedDocuments) await customerApi.deleteDocument(custId, srNo)
+          setDeletedDocuments([])
+          const rows = documentRows.map((row) => ({ ...row }))
+          const remainingFiles = { ...files }
+          try {
+            for (const row of rows) {
+              const file = remainingFiles[row.id]
+              const fields = Object.fromEntries(DOCUMENT_KEYS.map((key) => [key, row[key]]))
+              try {
+                if (row.srNo) {
+                  if (row.changed || file) await customerApi.updateDocument(custId, row.srNo, fields, file)
+                } else if (file || hasContent(row, DOCUMENT_KEYS)) {
+                  row.srNo = (await customerApi.createDocument(custId, fields, file)).srNo
+                }
+                row.changed = false
+                delete remainingFiles[row.id]
+              } catch (error) {
+                setDocumentErrors((current) => ({
+                  ...current, [row.id]: Object.values(error.errors || {})[0] || error.message,
+                }))
+                throw error
+              }
+            }
+          } finally {
+            setDocumentRows(rows)
+            setFiles(remainingFiles)
+          }
+          const list = await customerApi.listDocuments(custId)
+          const reloaded = documentRowsFrom(list.data, signatureSrNos)
+          setDocumentRows(reloaded)
+          setNextDocumentId(reloaded.length + 1)
+          setDocumentErrors({})
+          return list.customer
+        }
+        default:
+          return header
+      }
+    } catch (error) {
+      if (error.section) throw error
+      return fail(error, section === 'basic' ? basicErrorKey : (key) => key)
+    }
+  }
+
+  /** Validates, then saves the sections in order; a new customer is created first. */
+  const runSave = async (requested) => {
+    const sections = !customer && !requested.includes('basic') ? ['basic', ...requested] : requested
+    if (!sections.length) {
+      setNotice('There are no changes to save.')
+      return
+    }
+    for (const section of sections) {
+      if (!checkTab(SECTION_TABS[section])) {
+        if (SECTION_TABS[section] !== activeTab) selectTab(SECTION_TABS[section])
+        if (section === 'addresses' || section === 'contact') setAddressSubtab(section === 'addresses' ? 'address' : 'phone')
+        setNotice('Please correct the highlighted fields.')
+        return
+      }
+    }
+    setBusy(true)
+    setNotice('Saving...')
+    let header = customer
+    const saved = []
+    try {
+      for (const section of sections) {
+        header = await saveSection(section, header)
+        saved.push(section)
+      }
+      setNotice(`Customer ${header.customerNo} saved.`)
+    } catch (error) {
+      if (error.fieldErrors) setErrors((current) => ({ ...current, ...error.fieldErrors }))
+      const tab = SECTION_TABS[error.section]
+      if (tab !== undefined && tab !== activeTab) onPageChange(individualPageRoutes[tab])
+      if (error.section === 'addresses' || error.section === 'contact') {
+        setAddressSubtab(error.section === 'addresses' ? 'address' : 'phone')
+      }
+      const label = SECTION_LABELS[error.section] || 'Customer'
+      setNotice(error.message === 'Validation failed'
+        ? `${label}: please correct the highlighted fields.`
+        : `${label}: ${error.message}`)
+    } finally {
+      setDirty((current) => new Set([...current].filter((section) => !saved.includes(section))))
+      setBusy(false)
+    }
+  }
+
+  const saveCurrentTab = () => runSave(activeTab === 3 ? ['addresses', 'contact'] : [TAB_SECTIONS[activeTab]])
+
+  const submitAll = () => runSave(SECTION_ORDER.filter((section) => dirty.has(section)))
 
   const clearForm = () => {
     const defaultFacilities = createFacilityRows()
@@ -695,6 +982,10 @@ export default function IndividualCustomerMaster({
     setFiles({})
     setDocumentErrors({})
     setNotice('')
+    setCustomer(null)
+    setDirty(new Set())
+    setDeletedDocuments([])
+    setSignatureSrNos([])
   }
 
   const saveFacility = () => {
@@ -718,6 +1009,7 @@ export default function IndividualCustomerMaster({
   }
 
   const addFacility = () => {
+    markDirty('facilities')
     const newFacility = { id: nextFacilityId, name: '', amount: '', remarks: '' }
     setFacilities((current) => [...current, newFacility])
     setEditingFacility(newFacility)
@@ -725,6 +1017,7 @@ export default function IndividualCustomerMaster({
   }
 
   const removeFacility = (id) => {
+    markDirty('facilities')
     setFacilities((current) => current.filter((facility) => facility.id !== id))
     if (editingFacility?.id === id) setEditingFacility(null)
     setErrors((current) => {
@@ -735,11 +1028,13 @@ export default function IndividualCustomerMaster({
   }
 
   const addAddress = () => {
+    markDirty('addresses')
     setAddressRows((current) => [...current, { id: nextAddressId }])
     setNextAddressId((current) => current + 1)
   }
 
   const removeAddress = (id) => {
+    markDirty('addresses')
     setAddressRows((current) => current.filter((address) => address.id !== id))
     setErrors((current) => {
       const next = { ...current }
@@ -753,6 +1048,7 @@ export default function IndividualCustomerMaster({
       address.id === id ? { ...address, [name]: value } : address,
     )
     setAddressRows(updatedRows)
+    markDirty('addresses')
     const addressErrors = validatePage(3, values, facilities, updatedRows, assetRows, loanRows)
     setErrors((current) => {
       const next = { ...current }
@@ -777,15 +1073,20 @@ export default function IndividualCustomerMaster({
   }
 
   const updateDocumentField = (id, name, value) => {
-    setDocumentRows((current) => current.map((row) => row.id === id ? { ...row, [name]: value } : row))
+    setDocumentRows((current) => current.map((row) => row.id === id ? { ...row, [name]: value, changed: true } : row))
+    markDirty('documents')
   }
 
   const addDocumentRow = () => {
+    markDirty('documents')
     setDocumentRows((current) => [...current, { id: nextDocumentId }])
     setNextDocumentId((current) => current + 1)
   }
 
   const removeDocument = (id) => {
+    const removed = documentRows.find((row) => row.id === id)
+    if (removed?.srNo) setDeletedDocuments((current) => [...current, removed.srNo])
+    markDirty('documents')
     setDocumentRows((current) => current.filter((row) => row.id !== id))
     setFiles((current) => {
       const next = { ...current }
@@ -812,6 +1113,7 @@ export default function IndividualCustomerMaster({
       return
     }
     setFiles((current) => ({ ...current, [id]: file }))
+    markDirty('documents')
     setDocumentErrors((current) => {
       const next = { ...current }
       delete next[id]
@@ -820,6 +1122,7 @@ export default function IndividualCustomerMaster({
   }
 
   const updateNetworthRow = (setter, prefix, id, name, value) => {
+    markDirty('networth')
     setter((current) => current.map((row) => row.id === id ? { ...row, [name]: value } : row))
     setErrors((current) => {
       const next = { ...current }
@@ -829,6 +1132,7 @@ export default function IndividualCustomerMaster({
   }
 
   const clearCurrentPage = () => {
+    markDirty(activeTab === 3 ? (addressSubtab === 'address' ? 'addresses' : 'contact') : TAB_SECTIONS[activeTab])
     if (activeTab === 3 && addressSubtab === 'address') {
       setAddressRows([{ id: 1 }])
       setNextAddressId(2)
@@ -850,26 +1154,45 @@ export default function IndividualCustomerMaster({
     setNotice('')
   }
 
-  const submitCurrentPage = () => {
-    if (checkTab(activeTab)) setNotice(`${tabs[activeTab]} details are valid.`)
-    else setNotice('Please correct the highlighted fields.')
+  const submitCurrentPage = () => runSave([addressSubtab === 'address' ? 'addresses' : 'contact'])
+
+  /** Uses the dropdown values from the backend (PP7003A) when they have loaded. */
+  const resolveField = (field) => {
+    let options = field.lookup ? lookups[field.lookup] : undefined
+    if (options && field.lookupFilter) {
+      const filtered = options.filter((option) => field.lookupFilter.includes(option))
+      options = filtered.length ? filtered : options
+    }
+    const resolved = options?.length ? { ...field, options } : field
+    return field.titleOptions && lookups.TITLE?.length ? { ...resolved, titleChoices: lookups.TITLE } : resolved
+  }
+
+  // Shown, not entered: the backend works these out from other fields and does not store them.
+  const age = calculateAge(values.dateOfBirth)
+  const derived = {
+    age,
+    minorIndicator: age === '' ? '' : age < 18 ? 'Yes' : 'No',
+    seniorCitizen: age === '' ? '' : age >= 60 ? 'Yes' : 'No',
+    resident: !values.residentialStatus ? '' : values.residentialStatus === 'Resident Individual' ? 'Yes' : 'No',
+    staffIndicator: values.employeeId?.trim() ? 'Yes' : 'No',
+    networthDesignation: values.designation ?? '',
   }
 
   const renderGroupField = (field, compact = false, value = undefined, onChange = setField, onBlur = validateField, idPrefix = '') => (
     <FormField
       key={field.name}
-      field={field}
+      field={resolveField(field)}
       value={value !== undefined
         ? value
-        : field.name === 'age'
-          ? calculateAge(values.dateOfBirth)
+        : field.name in derived
+          ? derived[field.name]
           : field.parts
             ? values
             : values[field.name]}
       error={errors[field.name]}
       onChange={onChange}
       onBlur={onBlur}
-      onAction={validateIdentityFormat}
+      onAction={handleFieldAction}
       compact={compact}
       reserveError={compact}
       idPrefix={idPrefix}
@@ -894,7 +1217,7 @@ export default function IndividualCustomerMaster({
                 if (name === 'basicActions') {
                   return (
                     <div className="basic-check-actions" key={name}>
-                      <button className="small-action-button" type="button" onClick={() => setNotice('Duplicate check requires a connected customer service. No lookup was performed.')}>Duplicate Check</button>
+                      <button className="small-action-button" type="button" disabled={busy} onClick={duplicateCheck}>Duplicate Check</button>
                       <button className="small-action-button" type="button" onClick={() => setNotice('Blacklist check requires a connected screening service. No lookup was performed.')}>Blacklist Check</button>
                     </div>
                   )
@@ -982,7 +1305,7 @@ export default function IndividualCustomerMaster({
                         </td>
                       ))}
                       <td><button className="row-action" type="button" onClick={() => setEditingAssetId(editingAssetId === row.id ? null : row.id)}>{editingAssetId === row.id ? 'Save' : 'Edit'}</button></td>
-                      <td><button className="row-action delete-action" type="button" onClick={() => setAssetRows((current) => current.filter((asset) => asset.id !== row.id))}>Delete</button></td>
+                      <td><button className="row-action delete-action" type="button" onClick={() => { markDirty('networth'); setAssetRows((current) => current.filter((asset) => asset.id !== row.id)) }}>Delete</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1020,7 +1343,7 @@ export default function IndividualCustomerMaster({
                         </td>
                       ))}
                       <td><button className="row-action" type="button" onClick={() => setEditingLoanId(editingLoanId === row.id ? null : row.id)}>{editingLoanId === row.id ? 'Save' : 'Edit'}</button></td>
-                      <td><button className="row-action delete-action" type="button" onClick={() => setLoanRows((current) => current.filter((loan) => loan.id !== row.id))}>Delete</button></td>
+                      <td><button className="row-action delete-action" type="button" onClick={() => { markDirty('networth'); setLoanRows((current) => current.filter((loan) => loan.id !== row.id)) }}>Delete</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1093,6 +1416,7 @@ export default function IndividualCustomerMaster({
                               onChange={(event) => {
                                 const val = event.target.value
                                 setFacilities((current) => current.map((f) => f.id === facility.id ? { ...f, name: val } : f))
+                                markDirty('facilities')
                                 setErrors((current) => {
                                   const next = { ...current }
                                   delete next[`facility-${facility.id}`]
@@ -1114,6 +1438,7 @@ export default function IndividualCustomerMaster({
                               onChange={(event) => {
                                 const val = event.target.value
                                 setFacilities((current) => current.map((f) => f.id === facility.id ? { ...f, amount: val } : f))
+                                markDirty('facilities')
                                 setErrors((current) => {
                                   const next = { ...current }
                                   delete next[`facility-${facility.id}`]
@@ -1154,7 +1479,7 @@ export default function IndividualCustomerMaster({
                             return (
                               <FormField
                                 key={field.name}
-                                field={field}
+                                field={resolveField(field)}
                                 value={address[field.name]}
                                 error={errors[errorKey]}
                                 idPrefix={`address-${address.id}-`}
@@ -1168,8 +1493,9 @@ export default function IndividualCustomerMaster({
                       </section>
                     ))}
                     <div className="page-local-actions address-local-actions">
-                      <button className="action-button" type="button" onClick={submitCurrentPage}>Submit</button>
+                      <button className="action-button" type="button" disabled={busy} onClick={submitCurrentPage}>Submit</button>
                       <button className="action-button secondary" type="button" onClick={clearCurrentPage}>Clear</button>
+                      <button className="small-action-button add-button" type="button" onClick={addAddress}>+ Add</button>
                     </div>
                   </div>
                 ) : (
@@ -1178,7 +1504,7 @@ export default function IndividualCustomerMaster({
                       {phoneFields.map((field) => renderGroupField(field))}
                     </div>
                     <div className="page-local-actions">
-                      <button className="action-button" type="button" onClick={submitCurrentPage}>Submit</button>
+                      <button className="action-button" type="button" disabled={busy} onClick={submitCurrentPage}>Submit</button>
                       <button className="action-button secondary" type="button" onClick={clearCurrentPage}>Clear</button>
                     </div>
                   </div>
@@ -1200,14 +1526,15 @@ export default function IndividualCustomerMaster({
             </>
           ) : renderFields(activeTab)}
           <div className="section-actions-row">
-            <button className="action-button" type="button" onClick={validateCurrentSection}>OK</button>
+            <button className="action-button" type="button" disabled={busy} onClick={saveCurrentTab}>OK</button>
           </div>
           </div>
 
           <div className="form-footer">
             <div className="footer-left">
-              <button className="action-button primary" type="button" onClick={validateAll}>Submit</button>
-              <button className="action-button secondary" type="button" onClick={clearForm}>Cancel</button>
+              <button className="action-button primary" type="button" disabled={busy} onClick={submitAll}>Submit</button>
+              <button className="action-button secondary" type="button" disabled={busy} onClick={clearForm}>Cancel</button>
+              {customer && <span className="form-note">Customer No {customer.customerNo} · {customer.customerName}</span>}
             </div>
           </div>
       </section>
