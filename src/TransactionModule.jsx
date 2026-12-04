@@ -49,16 +49,27 @@ export default function TransactionModule({
   const [overviewBranch, setOverviewBranch] = useState('001')
   const [showCreateNewForm, setShowCreateNewForm] = useState(false)
   const [createNewError, setCreateNewError] = useState('')
-  const [createNewDraft, setCreateNewDraft] = useState({
-    date: '',
-    setNo: '',
-    scrollNo: '',
-    accountNo: '',
-    accountName: '',
-    instrumentNo: '',
-    drCr: 'DR',
+  const [cpForm, setCpForm] = useState({
+    txnNo: '',
+    batch: '',
+    scroll: '',
+    txnStatus: 'Pending',
+    branch: '001',
+    accBr: '',
+    accGl: '',
+    accNo: '',
+    accName: '',
+    activity: 'CP - Cash Payment',
+    moduleType: 'SBA',
+    postDate: '',
+    narrationCode: '',
+    narrationDesc: '',
+    valueDate: '',
+    instType: 'Cheque',
+    instNo: '',
+    instDate: '',
     amount: '',
-    particulars: '',
+    panNo: '',
   })
   const [overviewRows, setOverviewRows] = useState(() =>
     Array.from({ length: 8 }, (_, idx) => ({
@@ -175,60 +186,30 @@ export default function TransactionModule({
 
     const openCreateNewForm = () => {
       setCreateNewError('')
-      setCreateNewDraft({
-        date: overviewEntryDate || new Date().toISOString().slice(0, 10),
-        setNo: '',
-        scrollNo: '',
-        accountNo: '',
-        accountName: '',
-        instrumentNo: '',
-        drCr: 'DR',
+      setActiveTab(0)
+      setCpForm({
+        txnNo: '',
+        batch: '',
+        scroll: '',
+        txnStatus: 'Pending',
+        branch: overviewBranch || '001',
+        accBr: '',
+        accGl: '',
+        accNo: '',
+        accName: '',
+        activity: 'CP - Cash Payment',
+        moduleType: 'SBA',
+        postDate: overviewEntryDate || new Date().toISOString().slice(0, 10),
+        narrationCode: '',
+        narrationDesc: '',
+        valueDate: overviewEntryDate || new Date().toISOString().slice(0, 10),
+        instType: 'Cheque',
+        instNo: '',
+        instDate: '',
         amount: '',
-        particulars: '',
+        panNo: '',
       })
       setShowCreateNewForm(true)
-    }
-
-    const submitCreateNewForm = () => {
-      if (!createNewDraft.date.trim()) {
-        setCreateNewError('Date is required.')
-        return
-      }
-      if (!createNewDraft.accountNo.trim()) {
-        setCreateNewError('Account No is required.')
-        return
-      }
-      const amtNum = Number(createNewDraft.amount)
-      if (!createNewDraft.amount.trim() || Number.isNaN(amtNum) || amtNum <= 0) {
-        setCreateNewError('Please enter a valid Amount greater than 0.')
-        return
-      }
-
-      setOverviewRows((prev) => {
-        const nextRecord = {
-          id: Date.now(),
-          date: createNewDraft.date.trim(),
-          setNo: createNewDraft.setNo.trim(),
-          scrollNo: createNewDraft.scrollNo.trim(),
-          accountNo: createNewDraft.accountNo.trim(),
-          accountName: createNewDraft.accountName.trim(),
-          instrumentNo: createNewDraft.instrumentNo.trim(),
-          drCr: createNewDraft.drCr.trim() || 'DR',
-          amount: amtNum.toFixed(2),
-          particulars: createNewDraft.particulars.trim(),
-        }
-        const firstEmptyIdx = prev.findIndex(
-          (r) => !r.date && !r.accountNo && !r.amount && !r.accountName && !r.particulars
-        )
-        if (firstEmptyIdx >= 0) {
-          return prev.map((r, idx) => (idx === firstEmptyIdx ? { ...nextRecord, id: r.id } : r))
-        }
-        return [...prev, { ...nextRecord, id: prev.length + 1 }]
-      })
-
-      setCreateNewError('')
-      setShowCreateNewForm(false)
-      handleAction('Transaction Submitted')
     }
 
     const updateOverviewCell = (id, field, value) => {
@@ -238,141 +219,7 @@ export default function TransactionModule({
     }
 
     if (showCreateNewForm) {
-      return (
-        <main className="cif-app product-page">
-          <BankingHeader pageTitle="New Transaction Entry" {...headerProps} />
-          <section className="work-area product-work-area">
-            <div className="product-form-content">
-              {createNewError && (
-                <div className="notice" style={{ marginBottom: '8px', color: '#a61d24', borderColor: '#d98c8f', background: '#fff1f0' }}>
-                  {createNewError}
-                </div>
-              )}
-              <div className="product-form-container">
-                <div className="txn-section-header">Transaction Entry Details</div>
-                <div className="txn-section-box">
-                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
-                    <div className="product-field">
-                      <label htmlFor="cn-date">Date *</label>
-                      <input
-                        id="cn-date"
-                        type="date"
-                        value={createNewDraft.date}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, date: e.target.value }))}
-                      />
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-setno">Set No</label>
-                      <input
-                        id="cn-setno"
-                        type="text"
-                        placeholder="Set No"
-                        value={createNewDraft.setNo}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, setNo: e.target.value }))}
-                      />
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-scrollno">Scroll No</label>
-                      <input
-                        id="cn-scrollno"
-                        type="text"
-                        placeholder="Scroll No"
-                        value={createNewDraft.scrollNo}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, scrollNo: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="product-grid-3" style={{ marginBottom: '8px' }}>
-                    <div className="product-field">
-                      <label htmlFor="cn-accno">Account No *</label>
-                      <input
-                        id="cn-accno"
-                        type="text"
-                        placeholder="Account No"
-                        value={createNewDraft.accountNo}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, accountNo: e.target.value }))}
-                      />
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-accname">Account Name</label>
-                      <input
-                        id="cn-accname"
-                        type="text"
-                        placeholder="Account Name"
-                        value={createNewDraft.accountName}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, accountName: e.target.value }))}
-                      />
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-instno">Instrument No</label>
-                      <input
-                        id="cn-instno"
-                        type="text"
-                        placeholder="Instrument No"
-                        value={createNewDraft.instrumentNo}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, instrumentNo: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="product-grid-3">
-                    <div className="product-field">
-                      <label htmlFor="cn-drcr">Dr / Cr *</label>
-                      <select
-                        id="cn-drcr"
-                        value={createNewDraft.drCr}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, drCr: e.target.value }))}
-                      >
-                        <option value="DR">DR</option>
-                        <option value="CR">CR</option>
-                      </select>
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-amt">Amount *</label>
-                      <input
-                        id="cn-amt"
-                        type="number"
-                        step="0.01"
-                        placeholder="0.00"
-                        value={createNewDraft.amount}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, amount: e.target.value }))}
-                      />
-                    </div>
-                    <div className="product-field">
-                      <label htmlFor="cn-part">Particulars</label>
-                      <input
-                        id="cn-part"
-                        type="text"
-                        placeholder="Particulars"
-                        value={createNewDraft.particulars}
-                        onChange={(e) => setCreateNewDraft((d) => ({ ...d, particulars: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="form-footer">
-              <div className="footer-left">
-                <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={submitCreateNewForm}>
-                  Submit
-                </button>
-                <button
-                  className="action-button secondary ppt-btn ppt-btn-cancel"
-                  type="button"
-                  onClick={() => {
-                    setCreateNewError('')
-                    setShowCreateNewForm(false)
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          </section>
-        </main>
-      )
+      return renderCashPaymentReceiptScreen({ isCreateNewMode: true })
     }
 
     return (
@@ -553,13 +400,67 @@ export default function TransactionModule({
     )
   }
 
-  // Slide 2 & Slide 3: Cash Transaction – Cash Payment / Receipt & Denomination Entry
-  if (page === 'txn-cash-payment' || page === 'txn-cash-denomination') {
+  const submitCashPaymentForm = () => {
+    if (!cpForm.accNo.trim()) {
+      setCreateNewError('Account No is required.')
+      return
+    }
+    if (!cpForm.postDate.trim()) {
+      setCreateNewError('Post Date is required.')
+      return
+    }
+    const amtNum = Number(cpForm.amount)
+    if (!cpForm.amount.trim() || Number.isNaN(amtNum) || amtNum <= 0) {
+      setCreateNewError('Please enter a valid Amount greater than 0.')
+      return
+    }
+
+    const formattedAccountNo =
+      [cpForm.accBr.trim(), cpForm.accGl.trim(), cpForm.accNo.trim()].filter(Boolean).join('-') ||
+      cpForm.accNo.trim()
+
+    setOverviewRows((prev) => {
+      const nextRecord = {
+        id: Date.now(),
+        date: cpForm.postDate.trim(),
+        setNo: cpForm.batch.trim(),
+        scrollNo: cpForm.scroll.trim(),
+        accountNo: formattedAccountNo,
+        accountName: cpForm.accName.trim(),
+        instrumentNo: cpForm.instNo.trim(),
+        drCr: cpForm.activity.startsWith('CR') ? 'CR' : 'DR',
+        amount: amtNum.toFixed(2),
+        particulars: cpForm.narrationDesc.trim() || cpForm.activity,
+      }
+      const firstEmptyIdx = prev.findIndex(
+        (r) => !r.date && !r.accountNo && !r.amount && !r.accountName && !r.particulars
+      )
+      if (firstEmptyIdx >= 0) {
+        return prev.map((r, idx) => (idx === firstEmptyIdx ? { ...nextRecord, id: r.id } : r))
+      }
+      return [...prev, { ...nextRecord, id: prev.length + 1 }]
+    })
+
+    setCreateNewError('')
+    setShowCreateNewForm(false)
+    handleAction('Cash Payment / Receipt Submitted')
+  }
+
+  function renderCashPaymentReceiptScreen({ isCreateNewMode }) {
+    const closeCreateForm = () => {
+      setCreateNewError('')
+      setShowCreateNewForm(false)
+    }
+
+    const screenHeaderProps = isCreateNewMode
+      ? { ...headerProps, onNavigateHome: closeCreateForm }
+      : headerProps
+
     return (
       <main className="cif-app product-page">
         <BankingHeader
-          pageTitle={activeTab === 1 ? 'Cash Transaction – Denomination Entry' : (pageTitle || 'Cash Transaction – Cash Payment / Receipt')}
-          {...headerProps}
+          pageTitle={activeTab === 1 ? 'Cash Transaction – Denomination Entry' : (isCreateNewMode ? 'Cash Payment / Receipt' : (pageTitle || 'Cash Transaction – Cash Payment / Receipt'))}
+          {...screenHeaderProps}
         />
         <nav className="tab-bar product-tab-bar" aria-label="Cash Transaction tabs">
           <button className={`tab-button ${activeTab === 0 ? 'active' : ''}`} type="button" onClick={() => setActiveTab(0)}>
@@ -571,19 +472,116 @@ export default function TransactionModule({
         </nav>
         <section className="work-area product-work-area">
           <div className="product-form-content">
+            {createNewError && (
+              <div className="notice" style={{ marginBottom: '8px', color: '#a61d24', borderColor: '#d98c8f', background: '#fff1f0' }}>
+                {createNewError}
+              </div>
+            )}
             {statusMessage && <div className="notice" style={{ marginBottom: '8px' }}>{statusMessage}</div>}
             {activeTab === 0 && (
               <div className="product-form-container">
-                {renderTopStrip('cp')}
+                <div className="txn-top-strip">
+                  <div className="product-field">
+                    <label htmlFor="cp-txnno">Transaction No.</label>
+                    <input
+                      id="cp-txnno"
+                      type="text"
+                      placeholder="Txn No."
+                      className="txn-w-md"
+                      value={cpForm.txnNo}
+                      onChange={(e) => setCpForm((f) => ({ ...f, txnNo: e.target.value }))}
+                    />
+                  </div>
+                  <div className="product-field">
+                    <label htmlFor="cp-batch">Batch / Scroll No</label>
+                    <div className="multi-input-row">
+                      <input
+                        id="cp-batch"
+                        type="text"
+                        placeholder="Batch"
+                        className="input-code-sm"
+                        value={cpForm.batch}
+                        onChange={(e) => setCpForm((f) => ({ ...f, batch: e.target.value }))}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Scroll"
+                        className="input-code-sm"
+                        value={cpForm.scroll}
+                        onChange={(e) => setCpForm((f) => ({ ...f, scroll: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="product-field">
+                    <label htmlFor="cp-tstatus">Transaction Status</label>
+                    <select
+                      id="cp-tstatus"
+                      value={cpForm.txnStatus}
+                      onChange={(e) => setCpForm((f) => ({ ...f, txnStatus: e.target.value }))}
+                    >
+                      <option>Pending</option>
+                      <option>Entered</option>
+                      <option>Authorised</option>
+                    </select>
+                  </div>
+                  <div className="product-field">
+                    <label htmlFor="cp-branch">Branch</label>
+                    <select
+                      id="cp-branch"
+                      value={cpForm.branch}
+                      onChange={(e) => setCpForm((f) => ({ ...f, branch: e.target.value }))}
+                    >
+                      <option value="001">001 - Head Office</option>
+                      <option value="002">002 - City Branch</option>
+                    </select>
+                  </div>
+                </div>
 
                 <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                   <div className="product-field">
                     <label htmlFor="cp-accno">Account Number</label>
-                    {renderAccountBoxes('cp-accno')}
+                    <div className="multi-input-row" id="cp-accno" style={{ minWidth: 0 }}>
+                      <input
+                        type="text"
+                        placeholder="Br"
+                        className="input-code-sm"
+                        aria-label="Branch Code"
+                        value={cpForm.accBr}
+                        onChange={(e) => setCpForm((f) => ({ ...f, accBr: e.target.value }))}
+                      />
+                      <input
+                        type="text"
+                        placeholder="GL"
+                        className="input-code-sm"
+                        aria-label="GL Code"
+                        value={cpForm.accGl}
+                        onChange={(e) => setCpForm((f) => ({ ...f, accGl: e.target.value }))}
+                      />
+                      <input
+                        type="text"
+                        placeholder="A/c No"
+                        className="input-code-md"
+                        aria-label="Account Number"
+                        value={cpForm.accNo}
+                        onChange={(e) => setCpForm((f) => ({ ...f, accNo: e.target.value }))}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Account Holder Name"
+                        style={{ flex: 1, minWidth: '100px' }}
+                        aria-label="Account Holder Name"
+                        value={cpForm.accName}
+                        onChange={(e) => setCpForm((f) => ({ ...f, accName: e.target.value }))}
+                      />
+                    </div>
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-activity">Activity</label>
-                    <select id="cp-activity" defaultValue="CP - Cash Payment">
+                    <select
+                      id="cp-activity"
+                      value={cpForm.activity}
+                      onChange={(e) => setCpForm((f) => ({ ...f, activity: e.target.value }))}
+                    >
                       <option>CP - Cash Payment</option>
                       <option>CR - Cash Receipt</option>
                     </select>
@@ -604,7 +602,12 @@ export default function TransactionModule({
                 <div className="product-grid-2" style={{ marginBottom: '8px' }}>
                   <div className="product-field">
                     <label htmlFor="cp-modtype">Module Type</label>
-                    <select id="cp-modtype" defaultValue="SBA" className="txn-w-md">
+                    <select
+                      id="cp-modtype"
+                      className="txn-w-md"
+                      value={cpForm.moduleType}
+                      onChange={(e) => setCpForm((f) => ({ ...f, moduleType: e.target.value }))}
+                    >
                       <option value="SBA">SBA - Savings Bank</option>
                       <option value="CA">CA - Current Account</option>
                       <option value="CCA">CCA - Cash Credit</option>
@@ -613,7 +616,13 @@ export default function TransactionModule({
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-postdate">Post Date</label>
-                    <input id="cp-postdate" type="date" className="txn-w-md" />
+                    <input
+                      id="cp-postdate"
+                      type="date"
+                      className="txn-w-md"
+                      value={cpForm.postDate}
+                      onChange={(e) => setCpForm((f) => ({ ...f, postDate: e.target.value }))}
+                    />
                   </div>
                 </div>
 
@@ -621,20 +630,43 @@ export default function TransactionModule({
                   <div className="product-field">
                     <label htmlFor="cp-narration">Narration</label>
                     <div className="multi-input-row">
-                      <input id="cp-narration" type="text" placeholder="Code" className="input-code-sm" />
-                      <input type="text" placeholder="Transaction Narration" style={{ flex: 1, minWidth: '180px' }} />
+                      <input
+                        id="cp-narration"
+                        type="text"
+                        placeholder="Code"
+                        className="input-code-sm"
+                        value={cpForm.narrationCode}
+                        onChange={(e) => setCpForm((f) => ({ ...f, narrationCode: e.target.value }))}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Transaction Narration"
+                        style={{ flex: 1, minWidth: '180px' }}
+                        value={cpForm.narrationDesc}
+                        onChange={(e) => setCpForm((f) => ({ ...f, narrationDesc: e.target.value }))}
+                      />
                     </div>
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-valdate">Value Date</label>
-                    <input id="cp-valdate" type="date" className="txn-w-md" />
+                    <input
+                      id="cp-valdate"
+                      type="date"
+                      className="txn-w-md"
+                      value={cpForm.valueDate}
+                      onChange={(e) => setCpForm((f) => ({ ...f, valueDate: e.target.value }))}
+                    />
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', columnGap: '12px', marginBottom: '8px' }}>
                   <div className="product-field">
                     <label htmlFor="cp-insttype">Instrument Type</label>
-                    <select id="cp-insttype" defaultValue="Cheque">
+                    <select
+                      id="cp-insttype"
+                      value={cpForm.instType}
+                      onChange={(e) => setCpForm((f) => ({ ...f, instType: e.target.value }))}
+                    >
                       <option>Cheque</option>
                       <option>Withdrawal Slip</option>
                       <option>Pay-in Slip</option>
@@ -642,15 +674,32 @@ export default function TransactionModule({
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-instno">Instrument No</label>
-                    <input id="cp-instno" type="text" placeholder="Instrument No" />
+                    <input
+                      id="cp-instno"
+                      type="text"
+                      placeholder="Instrument No"
+                      value={cpForm.instNo}
+                      onChange={(e) => setCpForm((f) => ({ ...f, instNo: e.target.value }))}
+                    />
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-instdate">Instrument Date</label>
-                    <input id="cp-instdate" type="date" />
+                    <input
+                      id="cp-instdate"
+                      type="date"
+                      value={cpForm.instDate}
+                      onChange={(e) => setCpForm((f) => ({ ...f, instDate: e.target.value }))}
+                    />
                   </div>
                   <div className="product-field">
                     <label htmlFor="cp-amount">Amount</label>
-                    <input id="cp-amount" type="number" placeholder="0.00" />
+                    <input
+                      id="cp-amount"
+                      type="number"
+                      placeholder="0.00"
+                      value={cpForm.amount}
+                      onChange={(e) => setCpForm((f) => ({ ...f, amount: e.target.value }))}
+                    />
                   </div>
                 </div>
 
@@ -658,7 +707,15 @@ export default function TransactionModule({
                   <div></div>
                   <div className="product-field">
                     <label htmlFor="cp-pan">PAN No</label>
-                    <input id="cp-pan" type="text" placeholder="PAN Number" maxLength={10} className="txn-w-md" />
+                    <input
+                      id="cp-pan"
+                      type="text"
+                      placeholder="PAN Number"
+                      maxLength={10}
+                      className="txn-w-md"
+                      value={cpForm.panNo}
+                      onChange={(e) => setCpForm((f) => ({ ...f, panNo: e.target.value }))}
+                    />
                   </div>
                 </div>
 
@@ -766,13 +823,30 @@ export default function TransactionModule({
           </div>
           <div className="form-footer">
             <div className="footer-left">
-              <button className="action-button primary ppt-btn ppt-btn-submit" type="button" onClick={() => handleAction('Submit')}>Submit</button>
-              <button className="action-button secondary ppt-btn ppt-btn-cancel" type="button" onClick={onBack}>Cancel</button>
+              <button
+                className="action-button primary ppt-btn ppt-btn-submit"
+                type="button"
+                onClick={isCreateNewMode ? submitCashPaymentForm : () => handleAction('Submit')}
+              >
+                Submit
+              </button>
+              <button
+                className="action-button secondary ppt-btn ppt-btn-cancel"
+                type="button"
+                onClick={isCreateNewMode ? closeCreateForm : onBack}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </section>
       </main>
     )
+  }
+
+  // Slide 2 & Slide 3: Cash Transaction – Cash Payment / Receipt & Denomination Entry
+  if (page === 'txn-cash-payment' || page === 'txn-cash-denomination') {
+    return renderCashPaymentReceiptScreen({ isCreateNewMode: false })
   }
 
   // Slide 4: Cash Transaction – Transfer from Vault

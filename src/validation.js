@@ -55,11 +55,8 @@ const nameFields = [
   'placeOfBirth',
 ]
 
-export function validatePage(pageIndex, values, facilities = [], addresses = [], assets = [], loans = []) {
+export function validatePage(pageIndex, values, facilities = [], addresses = [], assets = [], loans = [], operationMode = 'Create') {
   const errors = {}
-  const required = (key, label) => {
-    if (!String(values[key] ?? '').trim()) errors[key] = `${label} is required.`
-  }
   const validate = (key, predicate, message) => {
     if (values[key] && !predicate(values[key])) errors[key] = message
   }
@@ -81,13 +78,11 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
   }
 
   if (pageIndex === 0) {
-    required('customerNo', 'Customer No')
-    required('homeBranch', 'Home Branch')
-    if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
-      errors.kycName = 'KYC Name is required.'
+    if (operationMode === 'Create') {
+      if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
+        errors.kycName = 'Customer Name is required.'
+      }
     }
-    required('dateOfBirth', 'DOB')
-    required('gender', 'Gender')
     date('dateOfBirth', 'DOB', true)
     date('minorTurnedMajorOn', 'Minor turned Major date', true)
     date('form121SubmissionDate', 'Form 121 submission date', true)
@@ -132,15 +127,10 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
   }
 
   if (pageIndex === 1) {
-    if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
-      errors.kycName = 'KYC Name is required.'
-    } else if ([values.kycFirstName, values.kycMiddleName, values.kycLastName]
+    if ([values.kycFirstName, values.kycMiddleName, values.kycLastName]
       .some((value) => value && !isValidName(value))) {
       errors.kycName = 'Use letters, spaces, apostrophes, hyphens, or periods only.'
     }
-    required('customerOpenDate', 'Customer open date')
-    required('kycDate', 'KYC date')
-    required('nextKycReviewDate', 'Next KYC review date')
     date('customerOpenDate', 'Customer open date', true)
     date('kycDate', 'KYC date', true)
     date('nextKycReviewDate', 'Next KYC review date')
@@ -171,9 +161,7 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
 
   if (pageIndex === 2) {
     facilities.forEach((facility) => {
-      if (!facility.name?.trim()) {
-        errors[`facility-${facility.id}`] = 'Particulars are required.'
-      } else if (facility.amount && (!/^\d+(\.\d{1,2})?$/.test(facility.amount) || Number(facility.amount) < 0)) {
+      if (facility.amount && (!/^\d+(\.\d{1,2})?$/.test(facility.amount) || Number(facility.amount) < 0)) {
         errors[`facility-${facility.id}`] = 'Amount must be a non-negative number.'
       }
     })

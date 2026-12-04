@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { calculateAge, validatePage } from './validation.js'
 import { allSubmodules, customerNavigationGroups } from './customerNavigation.js'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 import './IndividualCustomerMaster.css'
 
 const tabs = [
@@ -263,7 +264,7 @@ export function BankingHeader({
           style={{ cursor: onNavigateHome ? 'pointer' : 'default' }}
           title={onNavigateHome ? 'Return to Home / Dashboard' : undefined}
         >
-          NexCore
+          NexCoreCBS
         </strong>
         <strong className="screen-title">{pageTitle}</strong>
         <form className="header-search" onSubmit={(event) => {
@@ -526,6 +527,10 @@ export default function IndividualCustomerMaster({
 }) {
   const routeTab = Math.max(0, individualPageRoutes.indexOf(page))
   const activeTab = routeTab
+  const [operationStarted, setOperationStarted] = useState(routeTab !== 0)
+  const [operationMode, setOperationMode] = useState('Create')
+  const [opBranch, setOpBranch] = useState('')
+  const [opCustomerNo, setOpCustomerNo] = useState('')
   const [addressSubtab, setAddressSubtab] = useState('address')
   const [values, setValues] = useState({})
   const [errors, setErrors] = useState({})
@@ -554,7 +559,7 @@ export default function IndividualCustomerMaster({
     const formattedValue = name === 'pan' ? value.toUpperCase() : value
     const nextValues = { ...values, [name]: formattedValue }
     setValues(nextValues)
-    const updatedErrors = validatePage(activeTab, nextValues, facilities, addressRows, assetRows, loanRows)
+    const updatedErrors = validatePage(activeTab, nextValues, facilities, addressRows, assetRows, loanRows, operationMode)
     const pageFields = new Set(fieldGroups[activeTab]?.flatMap((group) =>
       group.fields.flatMap((field) => [field.name, ...(field.parts || [])]),
     ) || [])
@@ -597,7 +602,7 @@ export default function IndividualCustomerMaster({
   }
 
   const checkTab = (tabIndex) => {
-    const nextErrors = validatePage(tabIndex, values, facilities, addressRows, assetRows, loanRows)
+    const nextErrors = validatePage(tabIndex, values, facilities, addressRows, assetRows, loanRows, operationMode)
     if (tabIndex === 7) {
       Object.entries(documentErrors).forEach(([id, message]) => {
         nextErrors[`document-${id}`] = message
@@ -640,14 +645,14 @@ export default function IndividualCustomerMaster({
 
   const validateAll = () => {
     const combinedErrors = {}
-    tabs.forEach((_, index) => Object.assign(combinedErrors, validatePage(index, values, facilities, addressRows, assetRows, loanRows)))
+    tabs.forEach((_, index) => Object.assign(combinedErrors, validatePage(index, values, facilities, addressRows, assetRows, loanRows, operationMode)))
     Object.entries(documentErrors).forEach(([id, message]) => {
       combinedErrors[`document-${id}`] = message
     })
     setErrors(combinedErrors)
     if (Object.keys(combinedErrors).length) {
       const firstInvalidTab = tabs.findIndex((_, index) =>
-        Object.keys(validatePage(index, values, facilities, addressRows, assetRows, loanRows)).length > 0 ||
+        Object.keys(validatePage(index, values, facilities, addressRows, assetRows, loanRows, operationMode)).length > 0 ||
         (index === 7 && Object.keys(documentErrors).length > 0),
       )
       if (firstInvalidTab === 3) {
@@ -955,7 +960,14 @@ export default function IndividualCustomerMaster({
               <button
                 className="small-action-button add-button"
                 type="button"
-                onClick={() => setAssetRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+                onClick={() => {
+                  if (!isLastRowComplete(assetRows, ['assetDescription', 'valueAsOfDate'])) {
+                    setNotice(ROW_VALIDATION_MESSAGE)
+                    return
+                  }
+                  setNotice('')
+                  setAssetRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])
+                }}
               >
                 + Add Row
               </button>
@@ -992,7 +1004,14 @@ export default function IndividualCustomerMaster({
               <button
                 className="small-action-button add-button"
                 type="button"
-                onClick={() => setLoanRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+                onClick={() => {
+                  if (!isLastRowComplete(loanRows, ['bankName', 'loanType', 'loanAmount'])) {
+                    setNotice(ROW_VALIDATION_MESSAGE)
+                    return
+                  }
+                  setNotice('')
+                  setLoanRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])
+                }}
               >
                 + Add Row
               </button>
@@ -1042,6 +1061,81 @@ export default function IndividualCustomerMaster({
     }
 
     return null
+  }
+
+  if (activeTab === 0 && !operationStarted) {
+    return (
+      <main className="cif-app remaining-page customer-details-page">
+        <BankingHeader
+          pageTitle={pageTitle || 'Individual Customer Master'}
+          searchValue={searchValue}
+          searchMessage={searchMessage}
+          onSearchChange={onSearchChange}
+          onSearch={onSearch}
+          onNavigateHome={onBack}
+        />
+        <section className="work-area remaining-work-area" style={{ background: '#ffffff', minHeight: '520px', padding: 0 }}>
+          <div style={{ width: '100%', padding: '14px 24px', borderBottom: '1px solid #8da7b7', background: '#dcebfa', boxSizing: 'border-box' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: '48px', rowGap: '8px', alignItems: 'center' }}>
+              <div className="field" style={{ gridTemplateColumns: '115px 128px', minHeight: '26px' }}>
+                <label htmlFor="cif-op-mode">Operation Mode</label>
+                <select
+                  id="cif-op-mode"
+                  value={operationMode}
+                  onChange={(e) => {
+                    setOperationMode(e.target.value)
+                    setErrors({})
+                    setNotice('')
+                  }}
+                >
+                  <option value="Create">Create</option>
+                  <option value="Modify">Modify</option>
+                  <option value="Verify">Verify</option>
+                  <option value="View">View</option>
+                </select>
+              </div>
+              <div className="field" style={{ gridTemplateColumns: '115px 128px', minHeight: '26px', justifyContent: 'center' }}>
+                <label htmlFor="cif-op-branch">Branch</label>
+                <input
+                  id="cif-op-branch"
+                  type="text"
+                  value={opBranch}
+                  onChange={(e) => setOpBranch(e.target.value)}
+                />
+              </div>
+              <div className="field" style={{ gridTemplateColumns: '115px 128px', minHeight: '26px' }}>
+                <label htmlFor="cif-op-custno">Customer No</label>
+                <input
+                  id="cif-op-custno"
+                  type="text"
+                  value={opCustomerNo}
+                  onChange={(e) => setOpCustomerNo(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+          <div style={{ padding: '10px 24px' }}>
+            <button
+              type="button"
+              className="action-button secondary"
+              style={{ minWidth: '46px', height: '26px' }}
+              onClick={() => {
+                setValues((prev) => ({
+                  ...prev,
+                  ...(opBranch ? { homeBranch: opBranch } : {}),
+                  ...(opCustomerNo ? { customerNo: opCustomerNo } : {}),
+                }))
+                setErrors({})
+                setNotice('')
+                setOperationStarted(true)
+              }}
+            >
+              Go
+            </button>
+          </div>
+        </section>
+      </main>
+    )
   }
 
   return (

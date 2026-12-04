@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import { productLockerSubmodules } from './customerNavigation.js'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 
 const LOCKER_SIZES = ['Small', 'Medium', 'Large', 'Extra Large']
 
@@ -795,12 +796,17 @@ export default function ProductModuleExtensions({
                 <button
                   className="ppt-btn"
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    if (!isLastRowComplete(lockerMasterRows, ['lockerNo', 'lockType'])) {
+                      notify(ROW_VALIDATION_MESSAGE)
+                      return
+                    }
+                    setStatusMessage('')
                     setLockerMasterRows((prev) => [
                       ...prev,
                       { lockerNo: '', lockType: '', customerNo: '', name: '', mobile: '', emailId: '', tenure: '', rentAmount: '', lockerStatus: '' },
                     ])
-                  }
+                  }}
                 >
                   Add Row
                 </button>
@@ -1003,12 +1009,17 @@ export default function ProductModuleExtensions({
                     <button
                       className="ppt-btn"
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
+                        if (!isLastRowComplete(maintRelatedRows, ['nameType', 'name'])) {
+                          notify(ROW_VALIDATION_MESSAGE)
+                          return
+                        }
+                        setStatusMessage('')
                         setMaintRelatedRows((prev) => [
                           ...prev,
                           { sr: prev.length + 1, nameType: '', customerNo: '', name: '', relation: '', designation: '', status: '' },
                         ])
-                      }
+                      }}
                     >
                       Add Row
                     </button>
@@ -1081,7 +1092,14 @@ export default function ProductModuleExtensions({
                     <button
                       className="ppt-btn"
                       type="button"
-                      onClick={() => setMaintSecurityRows((prev) => [...prev, ...createBlankSecurityRows(1)])}
+                      onClick={() => {
+                        if (!isLastRowComplete(maintSecurityRows, ['branch', 'customerNo'])) {
+                          notify(ROW_VALIDATION_MESSAGE)
+                          return
+                        }
+                        setStatusMessage('')
+                        setMaintSecurityRows((prev) => [...prev, ...createBlankSecurityRows(1)])
+                      }}
                     >
                       Add Lien
                     </button>
@@ -1140,7 +1158,14 @@ export default function ProductModuleExtensions({
                     <button
                       className="ppt-btn"
                       type="button"
-                      onClick={() => setMaintFeesRows((prev) => [...prev, ...createBlankFeesRows(1)])}
+                      onClick={() => {
+                        if (!isLastRowComplete(maintFeesRows, ['chargesCode', 'rentAmount'])) {
+                          notify(ROW_VALIDATION_MESSAGE)
+                          return
+                        }
+                        setStatusMessage('')
+                        setMaintFeesRows((prev) => [...prev, ...createBlankFeesRows(1)])
+                      }}
                     >
                       Add Lien
                     </button>

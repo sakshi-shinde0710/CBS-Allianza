@@ -20,6 +20,7 @@ import {
   extendedProductPages,
 } from './customerNavigation.js'
 import ProductModuleExtensions from './ProductModuleExtensions.jsx'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 import './ProductModule.css'
 
 export default function ProductModule({
@@ -134,6 +135,10 @@ export default function ProductModule({
   }
 
   const handleAddRecoveryRow = () => {
+    if (!isLastRowComplete(recoveryRows, ['act'])) {
+      handleAction(ROW_VALIDATION_MESSAGE)
+      return
+    }
     const nextSr = recoveryRows.length + 1
     setRecoveryRows(prev => [
       ...prev,
@@ -148,6 +153,10 @@ export default function ProductModule({
   }
 
   const handleAddSubStandardRecoveryRow = () => {
+    if (!isLastRowComplete(subStandardRecoveryRows, ['act'])) {
+      handleAction(ROW_VALIDATION_MESSAGE)
+      return
+    }
     const nextSr = subStandardRecoveryRows.length + 1
     setSubStandardRecoveryRows(prev => [
       ...prev,
@@ -162,6 +171,10 @@ export default function ProductModule({
   }
 
   const handleAddBankAccount = () => {
+    if (!isLastRowComplete(bankAccounts, ['acc', 'bank'])) {
+      handleAction(ROW_VALIDATION_MESSAGE)
+      return
+    }
     const nextSr = bankAccounts.length + 1
     setBankAccounts(prev => [
       ...prev,
@@ -176,6 +189,10 @@ export default function ProductModule({
   }
 
   const handleAddLookupSubType = () => {
+    if (!isLastRowComplete(lookupSubTypes, ['code', 'desc'])) {
+      handleAction(ROW_VALIDATION_MESSAGE)
+      return
+    }
     setLookupSubTypes(prev => [
       ...prev,
       { id: Date.now(), code: `SUB_${prev.length + 1}`, desc: '' }
@@ -189,6 +206,10 @@ export default function ProductModule({
   }
 
   const handleAddNominee = () => {
+    if (!isLastRowComplete(nomineeRows, ['name', 'relation'])) {
+      handleAction(ROW_VALIDATION_MESSAGE)
+      return
+    }
     setNomineeRows(prev => [
       ...prev,
       { id: Date.now(), sr: prev.length + 1, particulars: 'Nominee', custNo: '', name: '', relation: 'Spouse', place: '', share: '', docName: '' }
@@ -1159,15 +1180,15 @@ export default function ProductModule({
 
               {/* Centered Password Policy Box matching Slide 6 */}
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '16px' }}>
-                <div className="password-policy-card" style={{ width: '360px' }}>
+                <div className="password-policy-card" style={{ width: '360px', border: '1.5px solid #1f4e78' }}>
                   <h3>Password Policy</h3>
-                  <ul>
+                  <ul style={{ color: '#d92d20' }}>
                     <li>User ID and Password cannot be same</li>
                     <li>Minimum Password Length should be 8 characters</li>
                     <li>Password Length cannot be more than 25 characters</li>
                     <li>
                       Password should contain :
-                      <ul style={{ marginTop: '6px', paddingLeft: '18px' }}>
+                      <ul style={{ marginTop: '6px', paddingLeft: '18px', color: '#d92d20' }}>
                         <li>the use of both upper-case and lower-case letters</li>
                         <li>inclusion of one or more numerical digits</li>
                         <li>inclusion of special characters, such as @, #, $</li>
