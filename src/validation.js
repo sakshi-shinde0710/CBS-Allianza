@@ -4,7 +4,8 @@ export const isValidEmail = (value) =>
 export const isValidPan = (value) =>
   /^[A-Z]{5}[0-9]{4}[A-Z]$/.test(value.trim().toUpperCase())
 
-export const isValidAadhaar = (value) => /^\d{12}$/.test(value)
+// XXXXXXXX1234 is the masked value the backend returns; sending it back means "unchanged".
+export const isValidAadhaar = (value) => /^\d{12}$/.test(value) || /^X{8}\d{4}$/.test(value)
 
 export const isValidMobile = (value) => /^[6-9]\d{9}$/.test(value)
 
@@ -78,6 +79,9 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
   }
 
   if (pageIndex === 0) {
+    required('homeBranch', 'Home Branch')
+    if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
+      errors.kycName = 'KYC Name is required.'
     if (operationMode === 'Create') {
       if (![values.kycFirstName, values.kycMiddleName, values.kycLastName].some((value) => value?.trim())) {
         errors.kycName = 'Customer Name is required.'
@@ -131,6 +135,8 @@ export function validatePage(pageIndex, values, facilities = [], addresses = [],
       .some((value) => value && !isValidName(value))) {
       errors.kycName = 'Use letters, spaces, apostrophes, hyphens, or periods only.'
     }
+    required('kycDate', 'KYC date')
+    required('nextKycReviewDate', 'Next KYC review date')
     date('customerOpenDate', 'Customer open date', true)
     date('kycDate', 'KYC date', true)
     date('nextKycReviewDate', 'Next KYC review date')

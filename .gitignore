@@ -23,3 +23,6 @@ scratch/
 *.njsproj
 *.sln
 *.sw?
+
+# Backend lives in its own repository (allianza-infoways-pvt-ltd/CBS-backend)
+/backend/
