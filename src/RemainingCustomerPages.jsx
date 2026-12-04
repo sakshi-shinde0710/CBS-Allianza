@@ -500,7 +500,7 @@ function RemainingCustomerPages({
   const isSignatureUpload = isTdsDocuments
   const defaultTitle = module === 'corporate' ? 'Corporate Customer Master'
     : module === 'kyc' ? 'KYC Master'
-      : isSignatureUpload ? 'Signature / Photo Master' : 'TDS Updation'
+      : isSignatureUpload ? 'Signature / Photo Upload' : 'TDS Updation'
   const title = pageTitle || defaultTitle
   const fields = module === 'corporate' ? corporateFields : module === 'kyc' ? kycFields : tdsFields
   const [values, setValues] = useState({})
@@ -1248,7 +1248,14 @@ function RemainingCustomerPages({
                 <button
                   className="small-action-button add-button"
                   type="button"
-                  onClick={() => setRelatedPartyRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])}
+                  onClick={() => {
+                    if (!isLastRowComplete(relatedPartyRows, ['nameType', 'name'])) {
+                      setNotice(ROW_VALIDATION_MESSAGE)
+                      return
+                    }
+                    setNotice('')
+                    setRelatedPartyRows((current) => [...current, { id: Math.max(0, ...current.map((r) => r.id)) + 1 }])
+                  }}
                 >
                   Add Row
                 </button>

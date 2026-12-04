@@ -715,7 +715,7 @@ export default function App() {
       <BankingHeader {...headerProps} pageTitle="" />
       <section className="dashboard-content" aria-labelledby="dashboard-welcome">
         <div className="module-landing" style={{ width: '100%', maxWidth: '980px', margin: '0 auto', textAlign: 'left' }}>
-          <h1 id="dashboard-welcome" style={{ fontSize: '24px', color: '#173d66', marginBottom: '6px' }}>Welcome to NexCore Banking</h1>
+          <h1 id="dashboard-welcome" style={{ fontSize: '24px', color: '#173d66', marginBottom: '6px' }}>Welcome to NexCoreCBS Banking</h1>
           <p style={{ margin: '0 0 20px', color: '#555', fontSize: '13px' }}>Select a module to open its submodules, or use the search bar above.</p>
           <div className="module-box-grid">
             <button

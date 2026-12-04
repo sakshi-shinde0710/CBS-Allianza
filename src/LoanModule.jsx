@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import { loanSubmodules } from './customerNavigation.js'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 import './ProductModule.css'
 import './LoanModule.css'
 
@@ -129,8 +130,14 @@ export default function LoanModule({
     setter((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: val } : r)))
   }
 
-  const addRow = (setter, template) => {
-    setter((prev) => [...prev, { id: (prev[prev.length - 1]?.id || 0) + 1, ...template }])
+  const addRow = (setter, template, mandatoryKeys) => {
+    setter((prev) => {
+      if (!isLastRowComplete(prev, mandatoryKeys)) {
+        showStatus(ROW_VALIDATION_MESSAGE)
+        return prev
+      }
+      return [...prev, { id: (prev[prev.length - 1]?.id || 0) + 1, ...template }]
+    })
   }
 
   const removeLastRow = (setter) => {

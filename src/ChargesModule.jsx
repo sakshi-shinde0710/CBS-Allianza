@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { BankingHeader } from './IndividualCustomerMaster.jsx'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 import './ProductModule.css'
 import './ChargesModule.css'
 
@@ -236,6 +237,13 @@ export default function ChargesModule({
   }
 
   const handleAddChargeRow = (screenKey, columns) => {
+    const currentRows = screenData[screenKey]?.rows || []
+    const mandatoryKeys = columns.slice(0, 2).map((c) => c.key)
+    if (!isLastRowComplete(currentRows, mandatoryKeys)) {
+      setStatusMessage(ROW_VALIDATION_MESSAGE)
+      return
+    }
+    setStatusMessage('')
     setScreenData((prev) => ({
       ...prev,
       [screenKey]: {
@@ -246,6 +254,11 @@ export default function ChargesModule({
   }
 
   const handleAddLandingRow = () => {
+    if (!isLastRowComplete(landingRows, ['effectiveDate', 'chargesCode', 'description'])) {
+      setStatusMessage(ROW_VALIDATION_MESSAGE)
+      return
+    }
+    setStatusMessage('')
     setLandingRows((prev) => [
       ...prev,
       { effectiveDate: '2026-04-01', chargesCode: '', description: '', targetPage: 'charges-cheque-book' },
