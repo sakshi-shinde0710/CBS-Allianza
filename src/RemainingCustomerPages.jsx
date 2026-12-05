@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { BankingHeader } from './IndividualCustomerMaster.jsx'
 import { ApiError, customerApi, describeDuplicates, hasContent, toFormValue, toFormValues, useLookups } from './api/cbsApi.js'
+import { isLastRowComplete, ROW_VALIDATION_MESSAGE } from './rowValidation.js'
 import './RemainingCustomerPages.css'
 
 const corporateFields = [
